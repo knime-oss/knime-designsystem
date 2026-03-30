@@ -145,6 +145,7 @@ packages/
 - Use composable `useTemplateRef` for type safety when accessing template refs in the script. Then types will be inferred automatically.
 - Prefer [v-bind() in CSS](https://vuejs.org/api/sfc-css-features.html#v-bind-in-css) over inline `:style` bindings for component-owned styling. This keeps all styling in the `<style>` block and improves readability.
 - Don't use both `class` and `:class` on the same element. Merge them into a single `:class` binding (e.g. `:class="['kds-my-class', { conditional: flag }]"`).
+- The Popover API automatically restores focus to the controlling element when the popover is closed. Do NOT manually implement focus restoration for components using `KdsPopover` — it is handled natively.
 
 ### Enums & Constants
 
