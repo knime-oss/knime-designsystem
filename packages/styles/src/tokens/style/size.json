@@ -190,6 +190,11 @@
             "$value": "{kds.core.size.scale} * 4",
             "$description": "Extra large component height (64px). Use for large interactive elements and cards."
           },
+          "5x": {
+            "$type": "dimension",
+            "$value": "{kds.core.size.scale} * 5",
+            "$description": "Extra large component height (80px). Use for max height of table header"
+          },
           "12x": {
             "$type": "dimension",
             "$value": "{kds.core.size.scale} * 12",

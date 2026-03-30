@@ -132,15 +132,6 @@
           }
         }
       },
-      "SkeletonBar": {
-        "background": {
-          "default": {
-            "$type": "color",
-            "$value": "{kds.color.skeleton.default}",
-            "$description": "Skeleton animation gradient for the SkeletonBar component."
-          }
-        }
-      },
       "Tooltip": {
         "background": {
           "default": {
