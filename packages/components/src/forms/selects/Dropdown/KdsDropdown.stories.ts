@@ -6,6 +6,7 @@ import { expect, userEvent, within } from "storybook/test";
 import KdsButton from "../../../buttons/KdsButton/KdsButton.vue";
 import KdsModal from "../../../overlays/Modal/KdsModal.vue";
 import KdsModalLayout from "../../../overlays/Modal/KdsModalLayout.vue";
+import { localeOptions } from "../../../test-utils/localeOptions.ts";
 import {
   buildAllCombinationsStory,
   buildDesignComparatorStory,
@@ -56,7 +57,8 @@ const meta: Meta<typeof KdsDropdown> = {
     docs: {
       description: {
         component:
-          "Single selection dropdown with a popover list and search field. " +
+          "Single selection dropdown with a popover list. " +
+          "Shows a search field when there are 12 or more options. " +
           "Supports keyboard navigation, missing values, and an empty-state message.",
       },
     },
@@ -164,28 +166,31 @@ export const Default: Story = {
     const user = userEvent.setup();
     const trigger = canvas.getByRole("button", { name: /Label/ });
 
-    // --- Keyboard: ArrowDown opens dropdown and focuses the search field ---
+    // --- Keyboard: ArrowDown opens dropdown and focuses the list ---
     trigger.focus();
     await expect(trigger).toHaveFocus();
     await user.keyboard("{ArrowDown}");
 
-    const filterInput = await canvas.findByRole("searchbox", {
-      name: "Filter options",
+    const list = await canvas.findByRole("listbox", {
+      name: "Dropdown options",
     });
-    await expect(filterInput).toHaveFocus();
-    await expect(filterInput).toHaveAttribute("aria-activedescendant");
+    await expect(list).toHaveFocus();
+    await expect(list).toHaveAttribute("aria-activedescendant");
+
+    // Below DROPDOWN_SEARCH_THRESHOLD, the search field is hidden even when open
+    await expect(canvas.queryByRole("searchbox")).not.toBeInTheDocument();
 
     // Enter selects the first active option (Option A)
     await user.keyboard("{Enter}");
     await expect(trigger).toHaveTextContent("Option A");
 
-    // --- Mouse: click reopens dropdown, search gets focus ---
+    // --- Mouse: click reopens dropdown, list gets focus ---
     await user.click(trigger);
 
-    const filterInputAfterClick = await canvas.findByRole("searchbox", {
-      name: "Filter options",
+    const listAfterClick = await canvas.findByRole("listbox", {
+      name: "Dropdown options",
     });
-    await expect(filterInputAfterClick).toHaveFocus();
+    await expect(listAfterClick).toHaveFocus();
     await expect(
       canvas.getByRole("option", { name: "Option A" }),
     ).toBeVisible();
@@ -196,28 +201,28 @@ export const Default: Story = {
 
     // --- Reopen and test Escape (selection stays unchanged) ---
     await user.click(trigger);
-    await canvas.findByRole("searchbox", { name: "Filter options" });
+    await canvas.findByRole("listbox", { name: "Dropdown options" });
     await user.keyboard("{ArrowDown}{ArrowDown}{Escape}");
     await expect(trigger).toHaveTextContent("Option B");
 
     // Escape may not close native Popover API popovers with synthetic events;
     // ensure dropdown is closed before testing click behavior
-    if (canvas.queryByRole("searchbox", { name: "Filter options" })) {
+    if (canvas.queryByRole("listbox", { name: "Dropdown options" })) {
       await user.click(trigger);
     }
 
     // --- Clicking the same option keeps it selected and closes dropdown ---
     await user.click(trigger);
-    await canvas.findByRole("searchbox", { name: "Filter options" });
+    await canvas.findByRole("listbox", { name: "Dropdown options" });
     await user.click(await canvas.findByRole("option", { name: "Option B" }));
     await expect(trigger).toHaveTextContent("Option B");
     await expect(
-      canvas.queryByRole("searchbox", { name: "Filter options" }),
+      canvas.queryByRole("listbox", { name: "Dropdown options" }),
     ).not.toBeInTheDocument();
 
     // --- Allow selection of option with empty value ---
     await user.click(trigger);
-    await canvas.findByRole("searchbox", { name: "Filter options" });
+    await canvas.findByRole("listbox", { name: "Dropdown options" });
     await user.click(
       canvas.getByRole("option", { name: "Option F with empty value" }),
     );
@@ -272,6 +277,45 @@ export const MissingValue: Story = {
   },
 };
 
+export const WithSearch: Story = {
+  args: {
+    possibleValues: localeOptions,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup();
+    const trigger = canvas.getByRole("button", { name: /Label/ });
+
+    // With 12+ options, the search field is shown
+    await user.click(trigger);
+
+    const filterInput = await canvas.findByRole("searchbox", {
+      name: "Filter options",
+    });
+    await expect(filterInput).toHaveFocus();
+    await expect(filterInput).toHaveAttribute("aria-activedescendant");
+
+    // --- Search filtering ---
+    await user.type(filterInput, "German");
+    await expect(
+      canvas.getByRole("option", { name: "German (Germany)" }),
+    ).toBeVisible();
+    await expect(
+      canvas.queryByRole("option", { name: "English (United Kingdom)" }),
+    ).not.toBeInTheDocument();
+
+    // --- No entries text ---
+    await user.clear(filterInput);
+    await user.type(filterInput, "zzz");
+    await expect(canvas.getByText("No entries found")).toBeVisible();
+
+    // Clear search and select via keyboard
+    await user.clear(filterInput);
+    await user.keyboard("{ArrowDown}{Enter}");
+    await expect(trigger).toHaveTextContent("English (United Kingdom)");
+  },
+};
+
 export const WithError: Story = {
   args: {
     error: true,
@@ -303,7 +347,7 @@ export const Disabled: Story = {
 
     await expect(trigger).toBeDisabled();
     await user.click(trigger);
-    await expect(canvas.queryByRole("searchbox")).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("listbox")).not.toBeInTheDocument();
   },
 };
 

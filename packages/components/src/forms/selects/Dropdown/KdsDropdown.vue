@@ -76,7 +76,7 @@ const closeDropdown = () => {
         placement="bottom-left"
         role="dialog"
         full-width
-        aria-label="Searchable dropdown options"
+        aria-label="Dropdown menu"
       >
         <DropdownContainer
           ref="dropdownContainerEl"

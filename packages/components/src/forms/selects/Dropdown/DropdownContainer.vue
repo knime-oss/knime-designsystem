@@ -5,12 +5,17 @@ import type { KdsListOption } from "../../_helper/List/ListContainer";
 import { KdsListContainer } from "../../_helper/List/ListContainer";
 import BaseInput from "../../inputs/BaseInput.vue";
 
+import { DROPDOWN_SEARCH_THRESHOLD } from "./constants";
 import type { DropdownContainerProps, KdsDropdownOption } from "./types";
 
 const props = defineProps<DropdownContainerProps>();
 const emit = defineEmits<{ select: [id: string] }>();
 
 const modelValue = defineModel<string>({ default: "" });
+
+const searchable = computed(
+  () => props.possibleValues.length >= DROPDOWN_SEARCH_THRESHOLD,
+);
 
 const searchValue = ref("");
 
@@ -81,13 +86,19 @@ const onItemClick = (id?: string) => {
 };
 
 defineExpose({
-  focus: () => searchEl.value?.focus(),
+  focus: () => {
+    if (searchable.value) {
+      searchEl.value?.focus();
+    } else {
+      listContainerRef.value?.focus();
+    }
+  },
 });
 </script>
 
 <template>
   <div class="kds-dropdown-container">
-    <div class="kds-dropdown-container-sticky-top">
+    <div v-if="searchable" class="kds-dropdown-container-sticky-top">
       <BaseInput
         ref="searchEl"
         v-model="searchValue"
@@ -110,7 +121,7 @@ defineExpose({
       :possible-values="props.loading ? [] : listOptions"
       :loading="props.loading"
       :empty-text="props.emptyText"
-      controlled-externally
+      :controlled-externally="searchable"
       aria-label="Dropdown options"
       @item-click="onItemClick"
     />

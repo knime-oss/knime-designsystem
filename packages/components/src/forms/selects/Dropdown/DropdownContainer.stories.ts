@@ -16,6 +16,7 @@ import {
 } from "../../../test-utils/storybook";
 
 import DropdownContainer from "./DropdownContainer.vue";
+import { DROPDOWN_SEARCH_THRESHOLD } from "./constants";
 import type { KdsDropdownOption } from "./types";
 
 type Story = StoryObj<typeof DropdownContainer>;
@@ -76,7 +77,7 @@ const meta: Meta<typeof DropdownContainer> = {
   },
   args: {
     modelValue: "",
-    possibleValues: options(5, () => ({})),
+    possibleValues: options(DROPDOWN_SEARCH_THRESHOLD + 3, () => ({})),
     loading: false,
     emptyText: "No entries found",
   },
@@ -140,7 +141,9 @@ export const Default: Story = {
 
     // Clear search to restore all options
     await user.clear(filterInput);
-    await expect(canvas.getAllByRole("option")).toHaveLength(5);
+    await expect(canvas.getAllByRole("option")).toHaveLength(
+      DROPDOWN_SEARCH_THRESHOLD + 3,
+    );
   },
 };
 
@@ -159,6 +162,22 @@ export const WithValue: Story = {
     await expect(
       canvas.getByRole("option", { name: "Label 1" }),
     ).toHaveAttribute("aria-selected", "false");
+  },
+};
+
+export const FewOptions: Story = {
+  args: {
+    possibleValues: options(DROPDOWN_SEARCH_THRESHOLD - 1, () => ({})),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // Below threshold, the search field is hidden
+    await expect(canvas.queryByRole("searchbox")).not.toBeInTheDocument();
+
+    // The list is directly focusable
+    const list = canvas.getByRole("listbox");
+    await expect(list).toHaveAttribute("tabindex", "0");
   },
 };
 
@@ -309,10 +328,8 @@ export const WithDisabledOptions: Story = {
     await expect(enabledOption).toHaveAttribute("aria-selected", "true");
 
     // Keyboard navigation skips the disabled option: ArrowDown from first enabled → second enabled
-    const filterInput = canvas.getByRole("searchbox", {
-      name: "Filter options",
-    });
-    await user.click(filterInput);
+    const list = canvas.getByRole("listbox");
+    list.focus();
     await user.keyboard("{ArrowDown}{Enter}");
     const thirdOption = canvas.getByRole("option", {
       name: "Another enabled option",
