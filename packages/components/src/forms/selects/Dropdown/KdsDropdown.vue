@@ -1,12 +1,5 @@
 <script setup lang="ts">
-import {
-  computed,
-  nextTick,
-  ref,
-  useTemplateRef,
-  watch,
-  watchEffect,
-} from "vue";
+import { computed, nextTick, ref, useTemplateRef, watchEffect } from "vue";
 
 import KdsPopover from "../../../overlays/Popover/KdsPopover.vue";
 import BaseFormFieldWrapper from "../../_helper/BaseFormFieldWrapper.vue";
@@ -42,12 +35,9 @@ watchEffect(() => {
   }
 });
 
-/** Close dropdown on value selection */
-watch(modelValue, () => {
-  if (open.value) {
-    open.value = false;
-  }
-});
+const closeDropdown = () => {
+  open.value = false;
+};
 </script>
 
 <template>
@@ -94,6 +84,7 @@ watch(modelValue, () => {
           :possible-values="props.possibleValues"
           :loading="loading"
           empty-text="No entries found"
+          @select="closeDropdown"
         />
       </KdsPopover>
     </template>

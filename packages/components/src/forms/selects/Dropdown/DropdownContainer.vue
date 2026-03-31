@@ -8,6 +8,7 @@ import BaseInput from "../../inputs/BaseInput.vue";
 import type { DropdownContainerProps, KdsDropdownOption } from "./types";
 
 const props = defineProps<DropdownContainerProps>();
+const emit = defineEmits<{ select: [id: string] }>();
 
 const modelValue = defineModel<string>({ default: "" });
 
@@ -72,6 +73,13 @@ const hasMultiline = computed(() =>
   props.possibleValues.some((o) => o.subText !== undefined),
 );
 
+const onItemClick = (id?: string) => {
+  if (id !== undefined) {
+    modelValue.value = id;
+    emit("select", id);
+  }
+};
+
 defineExpose({
   focus: () => searchEl.value?.focus(),
 });
@@ -104,7 +112,7 @@ defineExpose({
       :empty-text="props.emptyText"
       controlled-externally
       aria-label="Dropdown options"
-      @item-click="$event !== undefined && (modelValue = $event)"
+      @item-click="onItemClick"
     />
   </div>
 </template>

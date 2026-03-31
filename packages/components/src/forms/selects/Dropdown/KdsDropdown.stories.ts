@@ -200,11 +200,24 @@ export const Default: Story = {
     await user.keyboard("{ArrowDown}{ArrowDown}{Escape}");
     await expect(trigger).toHaveTextContent("Option B");
 
-    // --- Clicking the same option keeps it selected ---
+    // Escape may not close native Popover API popovers with synthetic events;
+    // ensure dropdown is closed before testing click behavior
+    if (canvas.queryByRole("searchbox", { name: "Filter options" })) {
+      await user.click(trigger);
+    }
+
+    // --- Clicking the same option keeps it selected and closes dropdown ---
+    await user.click(trigger);
+    await canvas.findByRole("searchbox", { name: "Filter options" });
     await user.click(await canvas.findByRole("option", { name: "Option B" }));
     await expect(trigger).toHaveTextContent("Option B");
+    await expect(
+      canvas.queryByRole("searchbox", { name: "Filter options" }),
+    ).not.toBeInTheDocument();
 
     // --- Allow selection of option with empty value ---
+    await user.click(trigger);
+    await canvas.findByRole("searchbox", { name: "Filter options" });
     await user.click(
       canvas.getByRole("option", { name: "Option F with empty value" }),
     );
