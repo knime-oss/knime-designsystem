@@ -116,6 +116,7 @@ const { isTruncated: isSubtextTruncated } = useKdsIsTruncated(subtextEl);
   gap: var(--kds-spacing-container-0-5x);
   align-items: center;
   width: 100%;
+  min-height: var(--kds-dimension-component-height-1-5x);
   padding: var(--kds-spacing-container-0-25x) var(--kds-spacing-container-0-5x);
   color: var(--kds-color-text-and-icon-neutral);
   cursor: pointer;
