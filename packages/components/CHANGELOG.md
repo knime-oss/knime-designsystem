@@ -1,5 +1,23 @@
 # @knime/kds-components
 
+## 0.22.0
+
+### Minor Changes
+
+- 179febb: BREAKING CHANGE: Change KdsPatternInput so its v-model keeps the visible pattern text and the compiled regex string is emitted via the `update:regex` event.
+
+  Migrate v-model="regex" to @update:regex="regex = $event".
+
+### Patch Changes
+
+- dcd74a8: Added KdsSplitButton component
+- 3398e4e: Add `KdsLoadingSkeleton`
+- a6aeb00: Fix KdsMenuButton keyboard focus handling and add a reusable internal menu container.
+- 27e5a9a: Set download prop default to undefined
+- 01f666c: SearchInput results popover width matches the input width
+- 179febb: Add KdsTwinList component
+  - @knime/kds-styles@0.22.0
+
 ## 0.21.0
 
 ### Minor Changes
