@@ -141,6 +141,7 @@ const effectiveBodyModel = computed<KdsTwinListModelValue>({
       <TwinListBody
         v-model="effectiveBodyModel"
         :disabled="disabled || mode !== kdsTwinListSearchMode.MANUAL"
+        :error="error"
         :possible-values="possibleValues"
         :search-term="searchTerm"
         :exclude-label="props.excludeLabel"

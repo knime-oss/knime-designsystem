@@ -47,6 +47,8 @@ export type TwinListHeaderProps = {
 export type TwinListBodyProps = {
   /** Disables moving items between the lists. */
   disabled?: boolean;
+  /** Whether the twin list is in an error state. Shows a red border on the list boxes. */
+  error?: boolean;
   /** Values shown in the two lists. */
   possibleValues: KdsTwinListPossibleValue[];
   /** Current search term used to filter items in both lists. */

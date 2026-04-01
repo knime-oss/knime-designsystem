@@ -21,6 +21,7 @@ import type {
 
 const {
   disabled = false,
+  error = false,
   searchTerm = "",
   excludeLabel = "Exclude",
   includeLabel = "Include",
@@ -230,6 +231,7 @@ const moveLeft = (ids: Iterable<string>) => {
             :possible-values="leftOptions"
             :ariaLabel="excludeLabel"
             :disabled="effectiveDisabled"
+            :error="error"
             :loading="loading"
             :empty-state-label="props.emptyStateLabel"
             :bottom-value="
@@ -320,6 +322,7 @@ const moveLeft = (ids: Iterable<string>) => {
             :possible-values="rightOptions"
             :ariaLabel="includeLabel"
             :disabled="effectiveDisabled"
+            :error="error"
             :loading="loading"
             :empty-state-label="props.emptyStateLabel"
             :bottom-value="

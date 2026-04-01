@@ -10,8 +10,10 @@ export type KdsMultiSelectListBoxOption = {
   text: string;
   /** Optional leading accessory (icon, data type, or color swatch) shown before the text */
   accessory?: KdsMultiSelectListBoxOptionAccessory;
-  /** Applies missing/error styling and prepends "(Missing)". Shows a trash icon as trailing icon. */
+  /** Applies missing/error styling and prepends "(Missing)". */
   missing?: boolean;
+  /** Applies italic styling. Used for items representing special/dynamic content rather than standard data fields. */
+  special?: boolean;
 };
 
 export type KdsMultiSelectListBoxProps = KdsFormFieldProps & {

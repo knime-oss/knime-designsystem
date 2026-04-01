@@ -541,6 +541,18 @@ export const Disabled: Story = {
   },
 };
 
+export const Error: Story = {
+  args: {
+    error: true,
+    subText: "Please select at least one item",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const listbox = canvas.getByRole("listbox");
+    await expect(listbox).toHaveAttribute("aria-invalid", "true");
+  },
+};
+
 export const TextOverflow: Story = {
   ...buildTextOverflowStory({
     component: KdsMultiSelectListBox,
@@ -590,6 +602,7 @@ export const AllCombinations: Story = buildAllCombinationsStory({
       modelValue: [[], ["apple", "cherry"]],
       ariaLabel: ["Fruit list"],
       disabled: [false, true],
+      error: [false, true],
       useResizeHandle: [true],
       bottomValue: [undefined, { id: "row-id", text: "Row ID" }],
     } as never,

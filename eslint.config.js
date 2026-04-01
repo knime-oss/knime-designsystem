@@ -30,7 +30,7 @@ export default [
     },
   },
   {
-    files: ["**/*.stories.ts"],
+    files: ["**/*.stories.ts", "**/test-utils/**", "**/__tests__/**"],
     rules: {
       "max-lines": "off",
       "no-magic-numbers": "off",

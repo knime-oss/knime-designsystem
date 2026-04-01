@@ -18,6 +18,8 @@ The KNIME Design System is a Vue3 TypeScript monorepo providing design tokens, i
 
 **ALWAYS UPDATE DOCUMENTATION AND RUN TYPE CHECKS, LINTING, UNIT TESTS AND FORMATTING AFTER EACH CHANGE!**
 
+**ALWAYS RUN STORYBOOK PLAY TESTS** when creating or changing story files, or when modifying components/composables that have corresponding story files. Run from the `documentation/` directory with a file filter to avoid long wait times: `cd documentation && pnpm exec vitest --project storybook run ComponentName` (e.g. `cd documentation && pnpm exec vitest --project storybook run KdsButton`). Note: `pnpm --filter ... test:storybook -- ComponentName` does **not** pass the filter through because the npm script uses `&&`.
+
 In case you cannot see the terminal output, stop and ask the user to clear the terminal buffer (e.g. by closing the copilot terminal and opening a new one) and run the command again.
 
 ### Type safety note (Vue SFC templates)

@@ -733,6 +733,20 @@ export const Multimode: Story = {
   },
 };
 
+export const Error: Story = {
+  args: {
+    error: true,
+    subText: "Please include at least one column",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const listboxes = canvas.getAllByRole("listbox");
+    for (const listbox of listboxes) {
+      await expect(listbox).toHaveAttribute("aria-invalid", "true");
+    }
+  },
+};
+
 export const TextOverflow: Story = {
   ...buildTextOverflowStory({
     component: KdsTwinList,
@@ -837,6 +851,7 @@ export const AllCombinations: Story = buildAllCombinationsStory({
       label: ["Label"],
       mode: ["manual"],
       disabled: [false, true],
+      error: [false, true],
       manuallyIncluded: [["a", "b"]],
       manuallyExcluded: [["c", "d", "e"]],
       includeUnknownValues: [false],
@@ -851,6 +866,7 @@ export const AllCombinations: Story = buildAllCombinationsStory({
       filterTypes: [filterTypes],
       pattern: ["A*"],
       disabled: [false, true],
+      error: [false, true],
       manuallyIncluded: [[]],
       manuallyExcluded: [simplePossibleValues.map(({ id }) => id)],
       includeUnknownValues: [false],
@@ -862,6 +878,7 @@ export const AllCombinations: Story = buildAllCombinationsStory({
       label: ["Label"],
       mode: ["type"],
       disabled: [false, true],
+      error: [false, true],
       enablePatternFilter: [true],
       filterTypes: [filterTypes],
       manuallyIncluded: [[]],

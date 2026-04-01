@@ -207,7 +207,13 @@ defineExpose({ focus });
         :min-height="kdsDimensionComponentHeight12p5x"
       >
         <template #default="{ contentStyle }">
-          <div class="kds-multiselect-list-box" :style="contentStyle">
+          <div
+            :class="[
+              'kds-multiselect-list-box',
+              { error, disabled: effectiveDisabled },
+            ]"
+            :style="contentStyle"
+          >
             <div
               v-bind="containerProps"
               :id="slotProps.id"
@@ -255,6 +261,7 @@ defineExpose({ focus });
                     :label="item.text"
                     :accessory="item.accessory"
                     :missing="item.missing"
+                    :special="item.special"
                     :data-option-index="index"
                     :selected="isCurrentValue(item.id)"
                     :disabled="effectiveDisabled"
@@ -262,11 +269,7 @@ defineExpose({ focus });
                       isKeyboardNavigating && currentKeyNavIndex === index
                     "
                     :trailing-icon="
-                      item.missing && !effectiveDisabled
-                        ? 'trash'
-                        : isCurrentValue(item.id)
-                          ? 'checkmark'
-                          : undefined
+                      isCurrentValue(item.id) ? 'checkmark' : undefined
                     "
                     @dblclick.exact="handleDblClick(item.id, index)"
                     @click="handleClick($event, item.id, index)"
@@ -290,11 +293,9 @@ defineExpose({ focus });
                     "
                     special
                     :trailing-icon="
-                      visibleBottomValue.missing && !effectiveDisabled
-                        ? 'trash'
-                        : isCurrentValue(visibleBottomValue.id)
-                          ? 'checkmark'
-                          : undefined
+                      isCurrentValue(visibleBottomValue.id)
+                        ? 'checkmark'
+                        : undefined
                     "
                     @click="
                       handleClick($event, visibleBottomValue.id, bottomIndex)
@@ -334,6 +335,14 @@ defineExpose({ focus });
   background: var(--kds-color-surface-default);
   border: var(--kds-border-action-input);
   border-radius: var(--kds-border-radius-container-0-31x);
+
+  &.disabled {
+    border: var(--kds-border-action-disabled);
+  }
+
+  &.error {
+    border: var(--kds-border-action-error);
+  }
 
   &:has(:focus-visible) {
     outline: var(--kds-border-action-focused);
