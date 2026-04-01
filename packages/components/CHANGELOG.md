@@ -1,5 +1,14 @@
 # @knime/kds-components
 
+## 0.22.1
+
+### Patch Changes
+
+- 360e7fe: KDS-804: Hide search field in dropdowns with fewer than 12 options
+- 38c334e: KDS-812: Add min-height to ListItem to ensure consistent item sizing
+- 6918fb7: KDS-819: Close dropdown on item selection
+  - @knime/kds-styles@0.22.1
+
 ## 0.22.0
 
 ### Minor Changes
