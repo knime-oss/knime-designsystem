@@ -38,9 +38,44 @@ function toOptionId(elementId?: string) {
   return elementId?.slice(idPrefix.length + 1);
 }
 
+const warnedDuplicateIds = new Set<string>();
+
+/** Deduplicate by id (keeping the first occurrence) and collect duplicate ids in a single pass */
+const deduplicationResult = computed(() => {
+  const seen = new Set<string>();
+  const duplicateIds: string[] = [];
+  const items = props.possibleValues.filter((o) => {
+    if (seen.has(o.id)) {
+      duplicateIds.push(o.id);
+      return false;
+    }
+    seen.add(o.id);
+    return true;
+  });
+  return { items, duplicateIds };
+});
+
+const sanitizedValues = computed(() => deduplicationResult.value.items);
+
+watch(
+  () => deduplicationResult.value.duplicateIds,
+  (duplicateIds) => {
+    for (const id of duplicateIds) {
+      if (!warnedDuplicateIds.has(id)) {
+        // eslint-disable-next-line no-console
+        console.warn(
+          `[KdsListContainer] Duplicate option id "${id}" detected. Only the first occurrence will be used.`,
+        );
+        warnedDuplicateIds.add(id);
+      }
+    }
+  },
+  { immediate: true },
+);
+
 /** possibleValues with prefixed ids to avoid DOM id collisions */
 const prefixedValues = computed<KdsListOption[]>(() =>
-  (loading ? [] : props.possibleValues).map((o) => ({
+  (loading ? [] : sanitizedValues.value).map((o) => ({
     ...o,
     id: `${idPrefix}-${o.id}`,
   })),
