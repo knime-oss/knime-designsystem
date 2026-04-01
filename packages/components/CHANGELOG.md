@@ -1,5 +1,13 @@
 # @knime/kds-components
 
+## 0.22.2
+
+### Patch Changes
+
+- 9c0a790: KDS-808: Fix multi-selection preservation in CEF 128 Shadow DOM blur→re-focus cycle
+- 14a8b70: KDS-810: Implement deduplication for list items in KdsListContainer
+  - @knime/kds-styles@0.22.2
+
 ## 0.22.1
 
 ### Patch Changes
