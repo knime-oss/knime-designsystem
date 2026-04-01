@@ -7,7 +7,7 @@ import {
   buildAllCombinationsStory,
   buildDesignComparatorStory,
   buildTextOverflowStory,
-} from "../../../test-utils/storybook.ts";
+} from "../../../../test-utils/storybook.ts";
 
 import ColorPicker from "./ColorPicker.vue";
 
@@ -20,7 +20,8 @@ const meta: Meta<typeof ColorPicker> = {
   argTypes: {
     modelValue: {
       control: { type: "text" },
-      description: "The selected color as a hex string (e.g. #5148E5)",
+      description:
+        "The selected color as a hex string (e.g. #5148E5 or #5148E5CC)",
       table: { category: "model" },
     },
   },
@@ -53,8 +54,12 @@ export const Default: Story = {
       name: "Color selection",
     });
     const hueSlider = canvas.getByRole("slider", { name: "Hue" });
+    const alphaSlider = canvas.getByRole("slider", { name: "Alpha" });
     const textInput = canvas.getByRole("textbox", {
       name: "Color hex value",
+    });
+    const alphaNumberInput = canvas.getByRole("spinbutton", {
+      name: "Alpha percentage",
     });
 
     await step(
@@ -112,12 +117,69 @@ export const Default: Story = {
       expect(hueAfter).not.toBe(hueBefore);
     });
 
-    await step("Mouse: type a hex value into the text input", async () => {
-      await user.click(textInput);
-      await user.clear(textInput);
-      await user.type(textInput, "#FF6600");
-      await expect(textInput).toHaveValue("#FF6600");
+    await step("Keyboard: adjust alpha", async () => {
+      alphaSlider.focus();
+      await expect(alphaSlider).toHaveFocus();
+
+      const initialAlpha = Number(alphaSlider.getAttribute("aria-valuenow"));
+
+      await user.keyboard("{ArrowLeft}");
+      const updatedAlpha = Number(alphaSlider.getAttribute("aria-valuenow"));
+      expect(updatedAlpha).toBe(Math.max(initialAlpha - 1, 0));
+
+      await user.keyboard("{ArrowRight}");
+      const restoredAlpha = Number(alphaSlider.getAttribute("aria-valuenow"));
+      expect(restoredAlpha).toBe(initialAlpha);
     });
+
+    await step("Mouse: click on alpha slider", async () => {
+      const alphaBefore = Number(alphaSlider.getAttribute("aria-valuenow"));
+
+      await user.click(alphaSlider);
+
+      const alphaAfter = Number(alphaSlider.getAttribute("aria-valuenow"));
+      expect(alphaAfter).not.toBe(alphaBefore);
+    });
+
+    await step(
+      "Mouse: type an 8-digit hex value into the text input",
+      async () => {
+        await user.click(textInput);
+        await user.clear(textInput);
+        await user.type(textInput, "#FF660080");
+
+        // The text input is RGB-only; alpha is controlled via the numeric input and directly converted.
+        await expect(textInput).toHaveValue("#FF6600");
+      },
+    );
+
+    await step("Mouse: update alpha via percentage input", async () => {
+      await user.click(alphaNumberInput);
+      await user.clear(alphaNumberInput);
+      await user.type(alphaNumberInput, "25");
+
+      await expect(alphaNumberInput).toHaveValue("25");
+      await expect(alphaSlider.getAttribute("aria-valuenow")).toBe("25");
+    });
+
+    await step("Keyboard: increase alpha via percentage input", async () => {
+      alphaNumberInput.focus();
+      await expect(alphaNumberInput).toHaveFocus();
+
+      await user.keyboard("{ArrowUp}");
+      await expect(alphaNumberInput).toHaveValue("26");
+      await expect(alphaSlider.getAttribute("aria-valuenow")).toBe("26");
+    });
+
+    await step(
+      "Mouse: type a 6-digit hex value into the text input",
+      async () => {
+        await user.click(textInput);
+        await user.clear(textInput);
+        await user.type(textInput, "#00CCAA");
+        await expect(textInput).toHaveValue("#00CCAA");
+      },
+    );
   },
 };
 
@@ -154,7 +216,7 @@ export const AllCombinations: Story = buildAllCombinationsStory({
   component: ColorPicker,
   combinationsProps: [
     {
-      modelValue: ["#FF0000", "#00FF00", "#0000FF", ""],
+      modelValue: ["#FF0000", "#00FF0080", "#0000FF1A", ""],
     },
   ],
   pseudoStates: ["hover", "focus"],

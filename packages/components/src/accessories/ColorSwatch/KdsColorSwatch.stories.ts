@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
+import { expect, within } from "storybook/test";
 
 import {
   buildAllCombinationsStory,
@@ -65,7 +66,34 @@ const meta: Meta<typeof KdsColorSwatch> = {
 
 export default meta;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const swatch = canvas.getByLabelText("Learner color");
+
+    await expect(swatch).toBeInTheDocument();
+    await expect(swatch.getAttribute("style") ?? "").not.toContain(
+      "repeating-conic-gradient",
+    );
+  },
+};
+
+export const WithTransparentCustomColor: Story = {
+  args: {
+    color: "#5148E580",
+    size: kdsColorSwatchSize.SMALL,
+    title: "Semi transparent custom color",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const swatch = canvas.getByLabelText("Semi transparent custom color");
+    const inlineStyle = swatch.getAttribute("style") ?? "";
+
+    await expect(swatch).toBeInTheDocument();
+    await expect(inlineStyle).toContain("linear-gradient");
+    await expect(inlineStyle).toContain("repeating-conic-gradient");
+  },
+};
 
 export const TextOverflow: Story = {
   ...buildTextOverflowStory({
@@ -107,7 +135,18 @@ export const AllCombinations: Story = buildAllCombinationsStory({
       title: ["Color token"],
     },
     {
-      color: ["#000", "#fff", "#f00", "#0f0", "#00f", "#ff0", "#0ff", "#f0f"],
+      color: [
+        "#000",
+        "#fff",
+        "#f00",
+        "#0f0",
+        "#00f",
+        "#ff0",
+        "#0ff",
+        "#f0f",
+        "#5148E580",
+        "#FFF8",
+      ],
       size: kdsColorSwatchSizes,
       title: ["Example custom color"],
     },

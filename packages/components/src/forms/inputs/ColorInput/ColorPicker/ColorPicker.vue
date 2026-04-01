@@ -1,25 +1,30 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 
-import { usePointerHandler } from "../../../util/usePointerHandler";
-import KdsTextInput from "../TextInput/KdsTextInput.vue";
-
+import { usePointerHandler } from "../../../../util/usePointerHandler";
+import KdsNumberInput from "../../NumberInput/KdsNumberInput.vue";
+import KdsTextInput from "../../TextInput/KdsTextInput.vue";
 import {
   clamp,
-  hexToRgb,
-  hsvToHex,
+  hexToRgba,
   hsvToRgb,
   normalizeHexColor,
+  removeAlphaFromHexInput,
   rgbToHsv,
-} from "./colorUtils";
+  rgbaToHex,
+} from "../colorUtils";
+
+import ColorPickerSlider from "./ColorPickerSlider.vue";
 
 const DEFAULT_HUE_DEG = 270;
 const DEFAULT_SATURATION = 0.8;
 const DEFAULT_VALUE = 0.9;
+const DEFAULT_ALPHA = 1;
 
 const HUE_MAX_DEG = 360;
 const HUE_MAX_EXCLUSIVE_DEG = 359.999;
 const PERCENT = 100;
+const HEX_WITH_HASH_LENGTH = 7;
 
 const KEYBOARD_STEP = 0.01;
 const KEYBOARD_LARGE_STEP = 0.1;
@@ -29,11 +34,11 @@ const HUE_KEYBOARD_LARGE_STEP_DEG = 10;
 const modelValue = defineModel<string>({ default: "" });
 
 const colorspaceEl = ref<HTMLElement | null>(null);
-const hueEl = ref<HTMLElement | null>(null);
 
 const hue = ref(DEFAULT_HUE_DEG);
 const saturation = ref(DEFAULT_SATURATION);
 const value = ref(DEFAULT_VALUE);
+const alpha = ref(DEFAULT_ALPHA);
 /**
  * This flag is used to prevent feedback loops when updating the internal HSV state from the external modelValue.
  * When the user updates the color using the UI, we first set this flag to indicate that the next modelValue update is
@@ -43,16 +48,17 @@ const value = ref(DEFAULT_VALUE);
  */
 const hasPendingInternalModelUpdate = ref(false);
 
-const syncFromModelValue = (next: string) => {
-  const rgb = hexToRgb(next);
-  if (!rgb) {
+const updateHsvFromHex = (hex: string) => {
+  const rgba = hexToRgba(hex);
+  if (!rgba) {
     return;
   }
 
-  const hsv = rgbToHsv(rgb);
+  const hsv = rgbToHsv(rgba);
   hue.value = hsv.h;
   saturation.value = hsv.s;
   value.value = hsv.v;
+  alpha.value = rgba.a;
 };
 
 watch(
@@ -62,19 +68,31 @@ watch(
       hasPendingInternalModelUpdate.value = false;
       return;
     }
-
-    syncFromModelValue(next);
+    updateHsvFromHex(next);
   },
   { immediate: true },
 );
 
-const currentHex = computed(() =>
-  hsvToHex({
+const hexInputValue = computed(() => removeAlphaFromHexInput(modelValue.value));
+
+const currentRgb = computed(() =>
+  hsvToRgb({
     h: hue.value,
     s: saturation.value,
     v: value.value,
   }),
 );
+
+const currentHex = computed(() => {
+  const hex = rgbaToHex({
+    ...currentRgb.value,
+    a: alpha.value,
+  });
+  // rgbaToHex always returns #RRGGBBAA; for fully opaque colors, omit the alpha suffix
+  return alpha.value === DEFAULT_ALPHA
+    ? hex.slice(0, HEX_WITH_HASH_LENGTH)
+    : hex;
+});
 
 const hueRgb = computed(() => hsvToRgb({ h: hue.value, s: 1, v: 1 }));
 
@@ -92,9 +110,16 @@ const colorspaceHandleStyle = computed(() => ({
   top: `${(1 - value.value) * 100}%`,
 }));
 
-const hueHandleStyle = computed(() => ({
-  left: `${(hue.value / HUE_MAX_DEG) * PERCENT}%`,
-}));
+const alphaBackgroundImage = computed(() => {
+  const { r, g, b } = currentRgb.value;
+  return `
+    linear-gradient(to right, rgba(${r}, ${g}, ${b}, 0), rgb(${r}, ${g}, ${b})),
+    repeating-conic-gradient(
+      var(--kds-color-background-neutral-active) 0 25%,
+      var(--kds-color-surface-default) 0 50%
+    )
+  `;
+});
 
 const setModelValueFromHsv = () => {
   hasPendingInternalModelUpdate.value = true;
@@ -111,21 +136,8 @@ const updateFromColorspaceEvent = (event: PointerEvent) => {
   const x = (event.clientX - rect.left) / rect.width;
   const y = (event.clientY - rect.top) / rect.height;
 
-  saturation.value = Math.min(1, Math.max(0, x));
-  value.value = 1 - Math.min(1, Math.max(0, y));
-
-  setModelValueFromHsv();
-};
-
-const updateFromHueEvent = (event: PointerEvent) => {
-  const el = hueEl.value;
-  if (!el) {
-    return;
-  }
-
-  const rect = el.getBoundingClientRect();
-  const x = (event.clientX - rect.left) / rect.width;
-  hue.value = Math.min(HUE_MAX_EXCLUSIVE_DEG, Math.max(0, x * HUE_MAX_DEG));
+  saturation.value = clamp(x, 0, 1);
+  value.value = 1 - clamp(y, 0, 1);
 
   setModelValueFromHsv();
 };
@@ -136,19 +148,24 @@ const {
   onPointerUp: onColorspacePointerUp,
 } = usePointerHandler(updateFromColorspaceEvent);
 
-const {
-  onPointerDown: onHuePointerDown,
-  onPointerMove: onHuePointerMove,
-  onPointerUp: onHuePointerUp,
-} = usePointerHandler(updateFromHueEvent);
-
 const updateFromTextValue = (next: string) => {
   modelValue.value = next;
+};
 
-  const normalized = normalizeHexColor(next);
+const onHexInputFocusOut = () => {
+  const normalized = normalizeHexColor(modelValue.value);
   if (normalized) {
-    syncFromModelValue(normalized);
+    modelValue.value = normalized;
   }
+};
+
+const updateFromAlphaNumberInput = (next: number) => {
+  if (!Number.isFinite(next)) {
+    return;
+  }
+
+  alpha.value = clamp(next / PERCENT, 0, 1);
+  setModelValueFromHsv();
 };
 
 const saturationPercent = computed(() =>
@@ -162,6 +179,8 @@ const colorspaceValueText = computed(
 );
 
 const hueValueText = computed(() => `${Math.round(hue.value)} degrees`);
+const alphaPercent = computed(() => Math.round(alpha.value * PERCENT));
+const alphaValueText = computed(() => `${alphaPercent.value} percent`);
 
 const onColorspaceKeyDown = (event: KeyboardEvent) => {
   const step = event.shiftKey ? KEYBOARD_LARGE_STEP : KEYBOARD_STEP;
@@ -189,29 +208,6 @@ const onColorspaceKeyDown = (event: KeyboardEvent) => {
     setModelValueFromHsv();
   }
 };
-
-const onHueKeyDown = (event: KeyboardEvent) => {
-  const step = event.shiftKey
-    ? HUE_KEYBOARD_LARGE_STEP_DEG
-    : HUE_KEYBOARD_STEP_DEG;
-  let handled = true;
-
-  switch (event.key) {
-    case "ArrowLeft":
-      hue.value = clamp(hue.value - step, 0, HUE_MAX_EXCLUSIVE_DEG);
-      break;
-    case "ArrowRight":
-      hue.value = clamp(hue.value + step, 0, HUE_MAX_EXCLUSIVE_DEG);
-      break;
-    default:
-      handled = false;
-  }
-
-  if (handled) {
-    event.preventDefault();
-    setModelValueFromHsv();
-  }
-};
 </script>
 
 <template>
@@ -225,7 +221,7 @@ const onHueKeyDown = (event: KeyboardEvent) => {
       :aria-valuetext="colorspaceValueText"
       :style="colorspaceBackground"
       tabindex="0"
-      @pointerdown.prevent="onColorspacePointerDown"
+      @pointerdown="onColorspacePointerDown"
       @pointermove.prevent="onColorspacePointerMove"
       @lostpointercapture="onColorspacePointerUp"
       @pointerup="onColorspacePointerUp"
@@ -234,31 +230,53 @@ const onHueKeyDown = (event: KeyboardEvent) => {
       <div class="handle" :style="colorspaceHandleStyle" />
     </div>
 
-    <div
-      ref="hueEl"
+    <ColorPickerSlider
+      v-model="hue"
       class="hue"
-      role="slider"
-      aria-label="Hue"
-      :aria-valuenow="Math.round(hue)"
-      aria-valuemin="0"
-      :aria-valuemax="HUE_MAX_DEG"
-      :aria-valuetext="hueValueText"
-      tabindex="0"
-      @pointerdown.prevent="onHuePointerDown"
-      @pointermove.prevent="onHuePointerMove"
-      @lostpointercapture="onHuePointerUp"
-      @pointerup="onHuePointerUp"
-      @keydown="onHueKeyDown"
-    >
-      <div class="handle" :style="hueHandleStyle" />
-    </div>
-
-    <KdsTextInput
-      :model-value="modelValue"
-      ariaLabel="Color hex value"
-      placeholder="#FFFFFF"
-      @update:model-value="updateFromTextValue"
+      label="Hue"
+      :value-now="Math.round(hue)"
+      :value-min="0"
+      :value-max="HUE_MAX_DEG"
+      :value-text="hueValueText"
+      :min="0"
+      :max="HUE_MAX_EXCLUSIVE_DEG"
+      :step="HUE_KEYBOARD_STEP_DEG"
+      :large-step="HUE_KEYBOARD_LARGE_STEP_DEG"
+      @update:model-value="setModelValueFromHsv"
     />
+
+    <ColorPickerSlider
+      v-model="alpha"
+      class="alpha"
+      label="Alpha"
+      :value-now="alphaPercent"
+      :value-min="0"
+      :value-max="PERCENT"
+      :value-text="alphaValueText"
+      :min="0"
+      :max="1"
+      :step="KEYBOARD_STEP"
+      :large-step="KEYBOARD_LARGE_STEP"
+      @update:model-value="setModelValueFromHsv"
+    />
+    <div class="value-inputs">
+      <KdsTextInput
+        :model-value="hexInputValue"
+        ariaLabel="Color hex value"
+        placeholder="#FFFFFF"
+        @update:model-value="updateFromTextValue"
+        @focusout="onHexInputFocusOut"
+      />
+      <KdsNumberInput
+        :model-value="alphaPercent"
+        ariaLabel="Alpha percentage"
+        :min="0"
+        :max="PERCENT"
+        :step="1"
+        unit="%"
+        @update:model-value="updateFromAlphaNumberInput"
+      />
+    </div>
   </div>
 </template>
 
@@ -279,7 +297,9 @@ const onHueKeyDown = (event: KeyboardEvent) => {
   position: relative;
   width: 100%;
   height: 200px;
+  touch-action: none;
   cursor: crosshair;
+  user-select: none;
   outline: none;
   border-radius: var(--kds-border-radius-container-0-37x);
 }
@@ -295,12 +315,17 @@ const onHueKeyDown = (event: KeyboardEvent) => {
   transform: translate(-50%, -50%);
 }
 
-.hue {
-  position: relative;
-  width: 100%;
-  height: var(--kds-dimension-component-height-0-75x);
-  cursor: pointer;
+.colorspace:focus {
   outline: none;
+}
+
+.colorspace:focus .handle,
+.colorspace:focus-visible .handle {
+  outline: var(--kds-border-action-focused);
+  outline-offset: calc(-1 * var(--kds-spacing-offset-focus));
+}
+
+.hue {
   background: linear-gradient(
     90deg,
     hsl(0deg 100% 50%) 0%,
@@ -311,23 +336,23 @@ const onHueKeyDown = (event: KeyboardEvent) => {
     hsl(300deg 100% 50%) 83%,
     hsl(360deg 100% 50%) 100%
   );
-  border-radius: var(--kds-border-radius-container-pill);
+}
 
-  & .handle {
-    top: 50%;
+.alpha {
+  background-image: v-bind(alphaBackgroundImage);
+  background-size:
+    100% 100%,
+    calc(var(--kds-dimension-component-height-0-75x) / 2)
+      calc(var(--kds-dimension-component-height-0-75x) / 2);
+}
+
+.value-inputs {
+  display: flex;
+  gap: var(--kds-spacing-container-0-5x);
+
+  & > * {
+    flex: 1 1 0;
+    min-width: 0;
   }
-}
-
-.colorspace:focus,
-.hue:focus {
-  outline: none;
-}
-
-.colorspace:focus .handle,
-.colorspace:focus-visible .handle,
-.hue:focus .handle,
-.hue:focus-visible .handle {
-  outline: var(--kds-border-action-focused);
-  outline-offset: calc(-1 * var(--kds-spacing-offset-focus));
 }
 </style>

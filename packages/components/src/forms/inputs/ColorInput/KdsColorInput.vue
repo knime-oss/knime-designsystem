@@ -8,7 +8,7 @@ import KdsPopover from "../../../overlays/Popover/KdsPopover.vue";
 import BaseFormFieldWrapper from "../../_helper/BaseFormFieldWrapper.vue";
 import BaseInput from "../BaseInput.vue";
 
-import ColorPicker from "./ColorPicker.vue";
+import ColorPicker from "./ColorPicker/ColorPicker.vue";
 import { normalizeHexColor } from "./colorUtils";
 import type { KdsColorInputProps } from "./types";
 import { useColorInputValidationOnFocusOut } from "./useColorInputValidationOnFocusOut";
