@@ -354,4 +354,18 @@ describe("KdsMultiSelectListBox keyboard focus activation", () => {
 
     expect(listbox.attributes("aria-activedescendant")).toBeUndefined();
   });
+
+  it("preserves multi-selection on blur→re-focus cycle (CEF 128 Shadow DOM)", async () => {
+    const wrapper = mountComponent({
+      modelValue: ["apple", "banana", "cherry"],
+    });
+    const listbox = wrapper.find("[role=listbox]");
+
+    // Simulate a blur→re-focus cycle triggered by a mousedown outside
+    // the component (observed in CEF / Chromium 128 inside Shadow DOM).
+    await listbox.trigger("blur");
+    await listbox.trigger("focus");
+
+    expect(wrapper.props("modelValue")).toEqual(["apple", "banana", "cherry"]);
+  });
 });

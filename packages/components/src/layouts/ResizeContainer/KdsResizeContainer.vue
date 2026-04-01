@@ -94,6 +94,7 @@ const contentStyle = computed<CSSProperties>(() => ({
       @pointerdown="onPointerDown"
       @pointermove.prevent="onPointerMove"
       @lostpointercapture="onPointerUp"
+      @pointerup="onPointerUp"
       @keydown="onKeydown"
       @dblclick="toggleMaximized"
     />

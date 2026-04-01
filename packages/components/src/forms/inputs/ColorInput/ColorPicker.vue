@@ -228,6 +228,7 @@ const onHueKeyDown = (event: KeyboardEvent) => {
       @pointerdown.prevent="onColorspacePointerDown"
       @pointermove.prevent="onColorspacePointerMove"
       @lostpointercapture="onColorspacePointerUp"
+      @pointerup="onColorspacePointerUp"
       @keydown="onColorspaceKeyDown"
     >
       <div class="handle" :style="colorspaceHandleStyle" />
@@ -246,6 +247,7 @@ const onHueKeyDown = (event: KeyboardEvent) => {
       @pointerdown.prevent="onHuePointerDown"
       @pointermove.prevent="onHuePointerMove"
       @lostpointercapture="onHuePointerUp"
+      @pointerup="onHuePointerUp"
       @keydown="onHueKeyDown"
     >
       <div class="handle" :style="hueHandleStyle" />

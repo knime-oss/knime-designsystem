@@ -178,6 +178,25 @@ describe("usePointerHandler", () => {
     expect(otherEl.releasePointerCapture).not.toHaveBeenCalled();
   });
 
+  it("is idempotent when onPointerUp fires twice (pointerup + lostpointercapture)", () => {
+    const handler = vi.fn();
+    const { onPointerDown, onPointerUp, activePointerId } =
+      usePointerHandler(handler);
+    const { el } = createMockElement();
+
+    onPointerDown(createPointerEvent({ currentTarget: el, pointerId: 1 }));
+    expect(activePointerId.value).toBe(1);
+
+    onPointerUp(createPointerEvent({ currentTarget: el, pointerId: 1 }));
+    expect(activePointerId.value).toBeNull();
+    expect(el.releasePointerCapture).toHaveBeenCalledTimes(1);
+
+    // Second call (e.g. from lostpointercapture) should be a no-op
+    onPointerUp(createPointerEvent({ currentTarget: el, pointerId: 1 }));
+    expect(activePointerId.value).toBeNull();
+    expect(el.releasePointerCapture).toHaveBeenCalledTimes(1);
+  });
+
   it("supports a full pointer down → move → up lifecycle", () => {
     const handler = vi.fn();
     const { onPointerDown, onPointerMove, onPointerUp, activePointerId } =

@@ -352,6 +352,16 @@ The merge is done via `pnpm coverage:merge`. Both sources count equally toward t
 - Stories **without** a `play` function still contribute to coverage (the component is mounted and rendered). However, stories **with** `play` functions also exercise interactive code paths (event handlers, state transitions).
 - Files excluded from coverage reporting (configured in `vitest.config.ts` and `sonar-project.properties`): `index.ts`, `types.ts`, `enums.ts`, `*.stories.ts`, `*.d.ts`, `packages/styles/`, `documentation/`, `test-utils/`.
 
+### Known browser quirks
+
+#### CEF 128 (Chromium 128) – Shadow DOM blur→re-focus cycle
+
+KNIME embeds UI extensions inside **Shadow DOM**. In CEF / Chromium 128, clicking **outside** a focused element within a shadow root can trigger an unexpected `blur` → immediate `re-focus` cycle on that element. This does **not** happen in other browsers or newer Chromium versions.
+
+**Impact:** Any `focus` handler that resets component state (e.g. collapsing a multi-selection down to a single item) will fire unexpectedly, causing data loss from the user's perspective.
+
+**Guideline:** When writing `focus` handlers, **do not unconditionally overwrite existing state**. Guard destructive resets so they only apply when the state is genuinely empty or uninitialised. For example, in `MultiSelectListBox`'s `onFocus`, the selection is only reset to a single item when `modelValue` is empty — an existing multi-selection is preserved.
+
 ### Migration documentation
 
 - When creating a new component, ask the user if it has an equivalent one in `@knime/components`. If it does, add migration instructions to `.github/agents/wac-to-kds-migrator.md`.

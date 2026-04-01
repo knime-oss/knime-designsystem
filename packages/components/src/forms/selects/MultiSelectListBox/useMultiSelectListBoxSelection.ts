@@ -315,7 +315,13 @@ export const useMultiSelectListBoxSelection = ({
       if (currentKeyNavIndex.value < 0) {
         currentKeyNavIndex.value = 0;
       }
-      setSelected([allValues.value[currentKeyNavIndex.value].id]);
+      // Only reset selection to the single active item when there is no
+      // existing selection. This prevents a blur→re-focus cycle (observed in
+      // CEF / Chromium 128 inside Shadow DOM) from wiping out a
+      // multi-selection.
+      if (modelValue.value.length === 0) {
+        setSelected([allValues.value[currentKeyNavIndex.value].id]);
+      }
     }
   };
 
