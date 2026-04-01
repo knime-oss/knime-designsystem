@@ -1,5 +1,11 @@
 # @knime/kds-documentation
 
+## 0.22.3
+
+### Patch Changes
+
+- @knime/kds-styles@0.22.3
+
 ## 0.22.2
 
 ### Patch Changes

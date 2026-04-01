@@ -1,5 +1,14 @@
 # @knime/kds-components
 
+## 0.22.3
+
+### Patch Changes
+
+- c29a731: Add alpha support to color picker
+- 5db8e0a: Add KdsSortableListBox
+- adbdbde: Remove `KdsMultiSelectListBox` from public exports (internal use only)
+  - @knime/kds-styles@0.22.3
+
 ## 0.22.2
 
 ### Patch Changes
