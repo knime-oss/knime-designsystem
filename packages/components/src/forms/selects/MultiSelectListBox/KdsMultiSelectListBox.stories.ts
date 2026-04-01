@@ -26,7 +26,7 @@ const baseOptions: KdsMultiSelectListBoxOption[] = [
 ];
 
 const meta: Meta<typeof KdsMultiSelectListBox> = {
-  title: "Form Fields/MultiSelectListBox",
+  title: "Form Fields/_Helper/MultiSelectListBox",
   component: KdsMultiSelectListBox as Meta<
     typeof KdsMultiSelectListBox
   >["component"],
