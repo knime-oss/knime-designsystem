@@ -17,7 +17,7 @@ const {
 
 const emit = defineEmits<{
   click: [event: MouseEvent];
-  clickItem: [id: string];
+  itemClick: [id: string];
 }>();
 
 const isMenuOpen = ref(false);
@@ -27,7 +27,7 @@ const menuId = useId();
 
 function onItemClick(itemId: string) {
   isMenuOpen.value = false;
-  emit("clickItem", itemId);
+  emit("itemClick", itemId);
 }
 
 watch(isMenuOpen, (open) => {

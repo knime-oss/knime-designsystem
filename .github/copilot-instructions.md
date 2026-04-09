@@ -28,8 +28,9 @@ In case you cannot see the terminal output, stop and ask the user to clear the t
 - It's OK to pass these as **inline string literals** in templates.
 - If an invalid literal is used, `vue-tsc` will report it and the CI checks will fail (typically via `pnpm type-check` and often also `pnpm build`).
 
-### Template event naming note
+### Event naming note
 
+- Follow the [Subject][Action] pattern, e.g. `itemClick` (and not `clickItem` or `itemClicked`).
 - Vue SFC templates accept both `@update:modelValue` and `@update:model-value` for the same event.
 - Our formatter may rewrite camelCase to kebab-case; this is expected and valid.
 

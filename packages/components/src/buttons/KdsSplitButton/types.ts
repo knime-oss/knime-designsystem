@@ -8,7 +8,7 @@ export type KdsSplitButtonProps = KdsButtonCommonProps &
   WithLabelAndIcons & {
     /**
      * Alternative actions rendered in the context menu.
-     * Every action is dispatched through the `clickItem` event.
+     * Every action is dispatched through the `itemClick` event.
      */
     alternativeActions: KdsMenuItem[];
 

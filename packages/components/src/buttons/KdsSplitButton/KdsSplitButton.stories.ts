@@ -61,7 +61,7 @@ const meta: Meta<typeof KdsSplitButton> = {
       table: { category: "props" },
     },
     onClick: { table: { disable: true } },
-    onClickItem: { table: { disable: true } },
+    onItemClick: { table: { disable: true } },
   },
   args: {
     size: "medium",
@@ -71,7 +71,7 @@ const meta: Meta<typeof KdsSplitButton> = {
     leadingIcon: undefined,
     menuMaxHeight: undefined,
     onClick: fn(),
-    onClickItem: fn(),
+    onItemClick: fn(),
     alternativeActions: [
       { id: "duplicate", text: "Duplicate" },
       { id: "rename", text: "Rename" },
@@ -134,7 +134,7 @@ export const Default: Story = {
       name: "Save as",
     });
     await user.click(saveAsItem);
-    await expect(args.onClickItem).toHaveBeenCalledWith("save-as");
+    await expect(args.onItemClick).toHaveBeenCalledWith("save-as");
 
     // Menu should close after selection
     await expect(canvas.queryByRole("menu")).not.toBeInTheDocument();
@@ -335,7 +335,7 @@ export const TextOverflow: Story = {
     // Navigate to last item with ArrowUp (wraps around) and select
     await user.keyboard("{ArrowUp}");
     await user.keyboard("{Enter}");
-    await expect(args.onClickItem).toHaveBeenCalledWith("option-10");
+    await expect(args.onItemClick).toHaveBeenCalledWith("option-10");
     await expect(canvas.queryByRole("menu")).not.toBeInTheDocument();
   },
 };
