@@ -126,7 +126,7 @@ packages/
 - Use `defineModel()` for v-model bindings - do NOT manually emit `update:modelValue` events or include `modelValue` in props
 - Use `type` instead of `interface`
 - Keep TypeScript types out of `.vue` files: put prop/emits/helper types into a `types.ts` (preferably next to the component), even if they are only used by that component. If types are public, export them from `packages/components/src/index.ts`. Don't export types from `.vue` files. Use globally defined [propTypeTester](../packages/components/globals.d.ts) for static type checks.
-- IMPORTANT: Define component prop types in the co-located `types.ts` and reference them directly from the `.vue` file (no local/"internal" `*InternalProps` types in `.vue`). If a component needs additional values, model them as real props in `types.ts` or compute them inside the component.
+- IMPORTANT: Define component prop types in the co-located `types.ts` and reference them directly from the `.vue` file (no local/"internal" `*InternalProps` types in `.vue`). If a component needs additional values, model them as real props in `types.ts` or compute them inside the component. Add prop description via JSDoc comments in `types.ts` (not in the story file).
 - Prefix style classes with `kds-` (e.g. `kds-list-item`)
 - Use `<style scoped>` - do NOT use `lang="postcss"`
 - IMPORTANT: Don't use BEM! Use CSS nesting to NOT duplicate selectors.
@@ -243,7 +243,6 @@ export type { KdsButtonVariant } from "./types";
   argTypes: {
     modelValue: {
       control: { type: "..." },
-      description: "...",
       table: { category: "model" },
     },
   },
@@ -265,6 +264,7 @@ export type { KdsButtonVariant } from "./types";
   },
   ```
 - Define all props in stories as category "props" ordered by importance for users and similar to other stories.
+- Remove `description` for props in `argTypes` -> rely on the generated docs based on the component's JSDoc comments.
 - Provide arg values for all props, e.g. false for boolean and "" for string props in the same order.
 - Provide stories for important prop combinations in the same order (if possible).
 - Test the desired behavior (e.g. disabled state) via storybook play function.
