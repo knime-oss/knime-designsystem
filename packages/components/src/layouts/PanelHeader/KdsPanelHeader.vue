@@ -36,7 +36,7 @@ const handleClick = (event: MouseEvent) => emit("close", event);
   align-items: center;
   justify-content: space-between;
   padding: var(--kds-spacing-container-0-5x) var(--kds-spacing-container-0-75x);
-  border-bottom: var(--kds-border-base-subtle);
+  border-bottom: var(--kds-border-base-muted);
 
   & h6 {
     flex: 1 1 auto;

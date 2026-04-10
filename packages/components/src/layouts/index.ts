@@ -12,3 +12,6 @@ export type * from "./TabBar";
 
 export * from "./LoadingSkeleton";
 export type * from "./LoadingSkeleton";
+
+export * from "./PanelButtonBar";
+export type * from "./PanelButtonBar";
