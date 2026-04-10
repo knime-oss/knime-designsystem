@@ -24,7 +24,7 @@ const meta: Meta<typeof KdsSplitButton> = {
     docs: {
       description: {
         component:
-          "`KdsSplitButton` combines a primary action button with a dropdown for alternative actions.",
+          "`KdsSplitButton` combines a button with a menu for alternative actions.",
       },
     },
   },
@@ -52,7 +52,7 @@ const meta: Meta<typeof KdsSplitButton> = {
       options: kdsIconNames,
       table: { category: "props" },
     },
-    alternativeActions: {
+    items: {
       control: "object",
       table: { category: "props" },
     },
@@ -72,7 +72,7 @@ const meta: Meta<typeof KdsSplitButton> = {
     menuMaxHeight: undefined,
     onClick: fn(),
     onItemClick: fn(),
-    alternativeActions: [
+    items: [
       { id: "duplicate", text: "Duplicate" },
       { id: "rename", text: "Rename" },
       {
@@ -92,7 +92,7 @@ export const Default: Story = {
     docs: {
       description: {
         story:
-          "Primary action with a dropdown for alternative actions. Tests both mouse and keyboard interaction.",
+          "Button with a menu for alternative actions. Tests both mouse and keyboard interaction.",
       },
     },
   },
@@ -100,7 +100,7 @@ export const Default: Story = {
     variant: "filled",
     size: "medium",
     label: "Save",
-    alternativeActions: [
+    items: [
       { id: "save-as", text: "Save as" },
       { id: "save-all", text: "Save all" },
       {
@@ -302,7 +302,7 @@ export const TextOverflow: Story = {
       "Split button with veeery loooong label text to test overflow behavior",
     leadingIcon: "placeholder",
     menuMaxHeight: "150px",
-    alternativeActions: [
+    items: [
       { id: "option-1", text: "Option 1" },
       { id: "option-2", text: "Option 2" },
       { id: "option-3", text: "Option 3" },
@@ -347,7 +347,7 @@ export const DesignComparator: Story = buildDesignComparatorStory({
       props: {
         variant: "filled",
         label: "{Label}",
-        alternativeActions: [],
+        items: [],
       },
       variants: {
         "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=602:20866":
@@ -373,7 +373,7 @@ export const DesignComparator: Story = buildDesignComparatorStory({
         variant: "filled",
         label: "{Label}",
         leadingIcon: "placeholder",
-        alternativeActions: [],
+        items: [],
       },
       variants: {
         "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=602:20866":
@@ -398,7 +398,7 @@ export const DesignComparator: Story = buildDesignComparatorStory({
       props: {
         variant: "outlined",
         label: "{Label}",
-        alternativeActions: [],
+        items: [],
       },
       variants: {
         "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=640:3564":
@@ -423,7 +423,7 @@ export const DesignComparator: Story = buildDesignComparatorStory({
       props: {
         variant: "transparent",
         label: "{Label}",
-        alternativeActions: [],
+        items: [],
       },
       variants: {
         "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=12719:33967":
@@ -449,7 +449,7 @@ export const DesignComparator: Story = buildDesignComparatorStory({
         variant: "filled",
         label: "{Label}",
         disabled: true,
-        alternativeActions: [],
+        items: [],
       },
       variants: {
         "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=2271:52722":
@@ -482,7 +482,7 @@ export const AllCombinations: Story = buildAllCombinationsStory({
       disabled: [false, true],
       label: ["Button"],
       leadingIcon: [undefined],
-      alternativeActions: [[]],
+      items: [[]],
     },
     {
       size: kdsButtonSizes,
@@ -490,7 +490,7 @@ export const AllCombinations: Story = buildAllCombinationsStory({
       disabled: [false, true],
       label: ["Button"],
       leadingIcon: ["placeholder"],
-      alternativeActions: [[]],
+      items: [[]],
     },
   ],
   pseudoStates: ["hover", "active", "focus-visible"],

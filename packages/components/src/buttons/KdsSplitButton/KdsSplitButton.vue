@@ -10,7 +10,7 @@ import type { KdsSplitButtonProps } from "./types";
 const {
   variant = "filled",
   size = "medium",
-  alternativeActions,
+  items,
   menuMaxHeight,
   ...props
 } = defineProps<KdsSplitButtonProps>();
@@ -73,7 +73,7 @@ watch(isMenuOpen, (open) => {
       <KdsMenuContainer
         :id="menuId"
         ref="menuContainer"
-        :items="alternativeActions"
+        :items="items"
         :menu-max-height="menuMaxHeight"
         aria-label="Actions"
         @item-click="onItemClick"

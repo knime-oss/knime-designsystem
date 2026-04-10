@@ -2,4 +2,7 @@
 "@knime/kds-components": minor
 ---
 
-BREAKING CHANGE: rename `KdsSplitButton` event `clickItem` to `itemClick`
+BREAKING CHANGES in `KdsSplitButton`:
+
+- rename prop `alternativeActions` to `items`
+- rename event `clickItem` to `itemClick`

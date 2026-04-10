@@ -18,6 +18,10 @@ export type * from "./layouts";
 export * from "./overlays";
 export type * from "./overlays";
 
+// Export pattern components
+export * from "./patterns";
+export type * from "./patterns";
+
 // Export utils
 export * from "./util";
 export type * from "./util";

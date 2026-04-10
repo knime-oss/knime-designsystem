@@ -10,6 +10,7 @@ import {
 } from "vue";
 
 import KdsMenuContainer from "../../forms/_helper/MenuContainer/KdsMenuContainer.vue";
+import type { KdsPopoverExpose } from "../../overlays/Popover";
 import KdsPopover from "../../overlays/Popover/KdsPopover.vue";
 import KdsToggleButton from "../KdsToggleButton/KdsToggleButton.vue";
 
@@ -45,8 +46,9 @@ const toggleButtonProps = computed(() => {
 });
 
 const isMenuOpen = ref<boolean>(false);
-const popoverEl = useTemplateRef("popoverEl");
-const menuContainer = useTemplateRef("menuContainer");
+const popoverEl = useTemplateRef<KdsPopoverExpose>("popover");
+const menuContainerEl = useTemplateRef("menuContainer");
+const menuButtonEl = useTemplateRef("menuButton");
 
 const menuId = useId();
 
@@ -56,17 +58,20 @@ watch(isMenuOpen, async (menuOpen) => {
   }
 
   await nextTick();
-  menuContainer.value?.focus();
+  menuContainerEl.value?.focus();
 });
 
 const onItemClick = (itemId: string) => {
   isMenuOpen.value = false;
   emit("itemClick", itemId);
 };
+
+defineExpose({ menuButtonEl });
 </script>
 
 <template>
   <KdsToggleButton
+    ref="menuButton"
     v-model="isMenuOpen"
     v-bind="toggleButtonProps"
     aria-haspopup="menu"
@@ -76,7 +81,7 @@ const onItemClick = (itemId: string) => {
   />
 
   <KdsPopover
-    ref="popoverEl"
+    ref="popover"
     v-model="isMenuOpen"
     placement="bottom-left"
     aria-label="Menu"

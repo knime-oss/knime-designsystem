@@ -7,13 +7,13 @@ import type { KdsButtonCommonProps, WithLabelAndIcons } from "../types";
 export type KdsSplitButtonProps = KdsButtonCommonProps &
   WithLabelAndIcons & {
     /**
-     * Alternative actions rendered in the context menu.
-     * Every action is dispatched through the `itemClick` event.
+     * Items rendered in the menu.
+     * Every item is dispatched through the `itemClick` event.
      */
-    alternativeActions: KdsMenuItem[];
+    items: KdsMenuItem[];
 
     /**
-     * Optional maximum height for the context menu dropdown (CSS value, e.g. "200px").
+     * Maximum height for the menu (CSS value, e.g. "200px").
      */
     menuMaxHeight?: string;
   };
@@ -22,17 +22,17 @@ export type KdsSplitButtonProps = KdsButtonCommonProps &
  * Testers
  */
 
-// minimal: just a label and one alternative action
+// minimal: just a label and one item
 propTypeTester<KdsSplitButtonProps>({
   label: "Save",
-  alternativeActions: [{ id: "save-as", text: "Save as" }],
+  items: [{ id: "save-as", text: "Save as" }],
 });
 
 // icon-only primary button
 propTypeTester<KdsSplitButtonProps>({
   leadingIcon: "placeholder",
   ariaLabel: "Save",
-  alternativeActions: [{ id: "save-as", text: "Save as" }],
+  items: [{ id: "save-as", text: "Save as" }],
 });
 
 // with all optional props (no href/to allowed)
@@ -42,7 +42,7 @@ propTypeTester<KdsSplitButtonProps>({
   size: "large",
   disabled: true,
   leadingIcon: "placeholder",
-  alternativeActions: [
+  items: [
     { id: "save-as", text: "Save as" },
     { id: "export", text: "Export" },
   ],
@@ -51,5 +51,5 @@ propTypeTester<KdsSplitButtonProps>({
 
 // @ts-expect-error - label or leadingIcon+ariaLabel is required
 propTypeTester<KdsSplitButtonProps>({
-  alternativeActions: [],
+  items: [],
 });
