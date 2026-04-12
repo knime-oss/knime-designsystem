@@ -1,6 +1,6 @@
 {
   "name": "@knime/kds-components",
-  "version": "0.22.3",
+  "version": "0.23.0",
   "description": "Package containing basic Vue components of the KNIME Design System",
   "repository": {
     "type": "git",

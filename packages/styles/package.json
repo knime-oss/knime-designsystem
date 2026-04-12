@@ -1,6 +1,6 @@
 {
   "name": "@knime/kds-styles",
-  "version": "0.22.3",
+  "version": "0.23.0",
   "description": "Package containing the design tokens and icons for the KNIME Design System",
   "repository": {
     "type": "git",

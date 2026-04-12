@@ -1,5 +1,20 @@
 # @knime/kds-components
 
+## 0.23.0
+
+### Minor Changes
+
+- 2baec11: BREAKING CHANGES in `KdsSplitButton`:
+  - rename prop `alternativeActions` to `items`
+  - rename event `clickItem` to `itemClick`
+
+### Patch Changes
+
+- 6d65dfc: Add KdsPanelHeader
+- 3b5af0a: Add KdsPanelButtonBar
+- ee5dd66: Add `KdsResponsiveButtonGroup`
+  - @knime/kds-styles@0.23.0
+
 ## 0.22.3
 
 ### Patch Changes
