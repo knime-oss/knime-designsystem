@@ -206,6 +206,7 @@ export const Disabled: Story = {
     size: "medium",
     label: "{Label}",
     disabled: true,
+    onClick: fn(),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);

@@ -256,6 +256,7 @@ export const NoEntries: Story = {
 export const Loading: Story = {
   args: {
     loading: true,
+    onItemClick: fn(),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);

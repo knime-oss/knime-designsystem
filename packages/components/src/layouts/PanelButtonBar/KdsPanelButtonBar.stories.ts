@@ -96,6 +96,8 @@ export const Disabled: Story = {
     cancelLabel: "Cancel",
     applyLabel: "Apply",
     disabled: true,
+    onCancel: fn(),
+    onApply: fn(),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);

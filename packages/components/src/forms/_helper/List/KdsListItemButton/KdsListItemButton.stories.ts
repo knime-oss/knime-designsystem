@@ -86,6 +86,7 @@ export const Default: Story = {
 export const Disabled: Story = {
   args: {
     disabled: true,
+    onClick: fn(),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);

@@ -31,7 +31,7 @@
     "@types/node": "catalog:",
     "consola": "catalog:",
     "jsdom": "catalog:",
-    "style-dictionary": "^5.3.3",
+    "style-dictionary": "^5.4.0",
     "svgo": "^4.0.1",
     "typescript": "catalog:"
   },
