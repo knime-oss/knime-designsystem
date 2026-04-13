@@ -5,9 +5,14 @@ import type {
 } from "../../buttons";
 
 type BaseKdsEmptyStateProps = {
+  /** Main headline text displayed in the empty state. */
   headline: string;
+  /** Optional description text displayed below the headline. */
   description?: string;
+  /** Shows a loading spinner above the headline to indicate loading state. */
   loadingSpinner?: boolean;
+  /** Visually dims all content to indicate a disabled state. Also disables configured buttons. */
+  disabled?: boolean;
 };
 
 type KdsEmptyStatePropsWithoutButtons = BaseKdsEmptyStateProps & {
@@ -61,6 +66,11 @@ propTypeTester<KdsEmptyStateProps>({
 propTypeTester<KdsEmptyStateProps>({
   headline: "headline",
   loadingSpinner: true,
+});
+// supports disabled
+propTypeTester<KdsEmptyStateProps>({
+  headline: "headline",
+  disabled: true,
 });
 // @ts-expect-error - headline is required
 propTypeTester<KdsEmptyStateProps>({

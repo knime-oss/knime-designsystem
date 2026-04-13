@@ -37,6 +37,7 @@ const meta: Meta<typeof KdsEmptyState> = {
           "      - Primary outlined → Secondary transparent\n" +
           "  - Use `secondaryLink` for a text link (`KdsLinkProps`)\n" +
           "  - `secondaryButton` and `secondaryLink` are mutually exclusive. If `secondaryButton` is provided `secondaryLink` will not be rendered.\n\n" +
+          "- Set `disabled` to visually dim all content and disable all configured actions. Buttons become non-interactive and action events (`buttonClick`, `secondaryButtonClick`) are not emitted.\n\n" +
           "**Example**\n" +
           "```vue\n" +
           "<KdsEmptyState\n" +
@@ -59,18 +60,14 @@ const meta: Meta<typeof KdsEmptyState> = {
   argTypes: {
     headline: {
       control: "text",
-      description: "Main headline text displayed in the empty state",
       table: { category: "props" },
     },
     description: {
       control: "text",
-      description: "Optional description text displayed below the headline",
       table: { category: "props" },
     },
     button: {
       control: "object",
-      description:
-        "Optional button configuration. Pass `KdsButtonProps` for an action button or `KdsLinkButtonProps` (with `to`) for a link button.",
       table: { category: "props" },
     },
     secondaryButton: {
@@ -91,16 +88,22 @@ const meta: Meta<typeof KdsEmptyState> = {
     },
     loadingSpinner: {
       control: "boolean",
-      description:
-        "Shows a loading spinner above the headline to indicate loading state.",
+      table: { category: "props" },
+    },
+    disabled: {
+      control: "boolean",
       table: { category: "props" },
     },
     onButtonClick: {
       table: { disable: true },
     },
+    onSecondaryButtonClick: {
+      table: { disable: true },
+    },
   },
   args: {
     onButtonClick: fn(),
+    onSecondaryButtonClick: fn(),
   },
 };
 
@@ -122,6 +125,7 @@ export const Default: Story = {
     secondaryButton: undefined,
     secondaryLink: undefined,
     loadingSpinner: false,
+    disabled: false,
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -311,6 +315,84 @@ export const WithSecondaryAction: Story = {
   },
 };
 
+export const WithSecondaryLink: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Provide a secondary action alongside the primary button for additional user options (e.g., opening a modal, navigating to documentation). Use a lower-emphasis variant to maintain proper visual hierarchy.",
+      },
+    },
+  },
+  args: {
+    headline: "No entries in this list.",
+    button: {
+      label: "Create action",
+      size: "small",
+    },
+    secondaryLink: {
+      label: "Secondary link",
+      to: "https://knime.com",
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    // one button and one link should be rendered
+    const primaryButton = canvas.getByRole("button", { name: "Create action" });
+    const secondaryLink = canvas.getByRole("link", {
+      name: "Secondary link",
+    });
+    await expect(primaryButton).toBeInTheDocument();
+    await expect(secondaryLink).toBeInTheDocument();
+  },
+};
+
+export const Disabled: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Visually dims all content to indicate the surrounding component is disabled. Both buttons are disabled and do not emit events.",
+      },
+    },
+  },
+  args: {
+    headline: "No entries in this list.",
+    description: "Here is a smaller description of the state.",
+    button: { label: "Create Item", variant: "outlined" },
+    secondaryButton: { label: "Open modal", variant: "transparent" },
+    disabled: true,
+    onButtonClick: fn(),
+    onSecondaryButtonClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup();
+
+    const headline = canvas.getByText("No entries in this list.");
+    await expect(headline).toBeInTheDocument();
+
+    // button should be disabled
+    const button = canvas.getByRole("button", { name: "Create Item" });
+    await expect(button).toBeDisabled();
+
+    // clicking disabled button should not emit
+    await user.click(button);
+    await expect(args.onButtonClick).not.toHaveBeenCalled();
+
+    // secondary button should also be disabled
+    const secondaryButton = canvas.getByRole("button", {
+      name: "Open modal",
+    });
+    await expect(secondaryButton).toBeDisabled();
+
+    // clicking disabled secondary button should not emit
+    await user.click(secondaryButton);
+    await expect(args.onSecondaryButtonClick).not.toHaveBeenCalled();
+  },
+};
+
 export const TextOverflow: Story = {
   ...buildTextOverflowStory({
     component: KdsEmptyState,
@@ -393,6 +475,7 @@ export const AllCombinations: Story = buildAllCombinationsStory({
       headline: ["No entries in this list."],
       description: [undefined, "Here is a smaller description of the state."],
       loadingSpinner: [false, true],
+      disabled: [false, true],
     },
     ...kdsButtonVariants.flatMap((variant) => {
       // build only secondary button variants we want to allow even if it is not enforced in code
@@ -428,6 +511,7 @@ export const AllCombinations: Story = buildAllCombinationsStory({
         headline: ["No entries in this list."],
         description: [undefined, "Here is a smaller description of the state."],
         loadingSpinner: [false, true],
+        disabled: [false, true],
       };
 
       return [

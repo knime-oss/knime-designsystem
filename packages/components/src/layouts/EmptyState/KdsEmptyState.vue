@@ -8,19 +8,21 @@ import KdsLinkButton from "../../buttons/links/KdsLinkButton/KdsLinkButton.vue";
 
 import type { KdsEmptyStateProps } from "./types";
 
-const props = defineProps<KdsEmptyStateProps>();
+const { disabled = false, ...props } = defineProps<KdsEmptyStateProps>();
 
 const emit = defineEmits<{
   /**
-   * Fired when the button is clicked
+   * Fired when the `button` is clicked.
    *
-   * This event is only emitted when the `button` prop is provided.
+   * This event is only emitted when the `button` prop is provided
+   * and the component is not disabled.
    */
   buttonClick: [event: MouseEvent];
   /**
-   * Fired when the secondary button is clicked
+   * Fired when the `secondaryButton` is clicked.
    *
-   * This event is only emitted when the `secondaryButton` prop is provided.
+   * This event is only emitted when the `secondaryButton` prop is provided
+   * and the component is not disabled.
    */
   secondaryButtonClick: [event: MouseEvent];
 }>();
@@ -46,31 +48,40 @@ const secondaryButtonComponent = computed(() =>
 </script>
 
 <template>
-  <div class="kds-empty-state">
+  <div
+    :class="['kds-empty-state', { disabled }]"
+    :aria-disabled="disabled || undefined"
+  >
     <KdsLoadingSpinner
-      v-if="loadingSpinner"
+      v-if="props.loadingSpinner"
       data-testid="loading-spinner"
       size="large"
       variant="onSurface"
       aria-hidden="true"
     />
-    <p class="kds-empty-state-headline">{{ headline }}</p>
-    <p v-if="description" class="kds-empty-state-description">
-      {{ description }}
+    <p class="kds-empty-state-headline">{{ props.headline }}</p>
+    <p v-if="props.description" class="kds-empty-state-description">
+      {{ props.description }}
     </p>
-    <div v-if="button" class="kds-empty-state-action">
+    <div v-if="props.button" class="kds-empty-state-action">
       <component
         :is="buttonComponent"
-        v-bind="button"
-        @click="emit('buttonClick', $event)"
+        v-bind="props.button"
+        :disabled="props.button?.disabled || disabled"
+        @click="!disabled && emit('buttonClick', $event)"
       />
       <component
         :is="secondaryButtonComponent"
-        v-if="secondaryButton"
-        v-bind="secondaryButton"
-        @click="emit('secondaryButtonClick', $event)"
+        v-if="props.secondaryButton"
+        v-bind="props.secondaryButton"
+        :disabled="props.secondaryButton?.disabled || disabled"
+        @click="!disabled && emit('secondaryButtonClick', $event)"
       />
-      <KdsLink v-else-if="secondaryLink" v-bind="secondaryLink" />
+      <KdsLink
+        v-else-if="props.secondaryLink"
+        v-bind="props.secondaryLink"
+        :disabled="props.secondaryLink?.disabled || disabled"
+      />
     </div>
   </div>
 </template>
@@ -103,8 +114,16 @@ const secondaryButtonComponent = computed(() =>
   display: flex;
   flex-wrap: wrap;
   gap: var(--kds-spacing-container-0-5x);
+  align-items: center;
   justify-content: center;
   max-width: 100%;
   margin-top: var(--kds-spacing-container-0-12x);
+}
+
+.kds-empty-state.disabled {
+  & .kds-empty-state-headline,
+  & .kds-empty-state-description {
+    color: var(--kds-color-text-and-icon-disabled);
+  }
 }
 </style>

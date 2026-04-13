@@ -315,6 +315,7 @@ defineExpose({ focus });
               <KdsEmptyState
                 :headline="loading ? 'Loading data…' : emptyStateLabel"
                 :loading-spinner="loading"
+                :disabled="disabled"
               />
             </div>
           </div>
