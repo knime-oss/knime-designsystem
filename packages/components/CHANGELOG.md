@@ -1,5 +1,16 @@
 # @knime/kds-components
 
+## 0.23.1
+
+### Patch Changes
+
+- 95a7bcb: `KdsMultiSelectDropdown`: hide search when there are less than 12 items
+- 999bf3f: KDS-828: Do not shrink list items
+- 29f0609: KDS-825: Add disabled state support to KdsEmptyState component
+- 44d71b8: add secondary button to `KdsEmptyState`
+- 7ef48e2: `KdsMultiSelectDropdown`: placeholder hint about the possibility to add values if `allowNewValues` is enabled
+  - @knime/kds-styles@0.23.1
+
 ## 0.23.0
 
 ### Minor Changes
