@@ -554,6 +554,14 @@ export const AllCombinations: Story = {
     columns: 1,
   }),
   parameters: {
-    a11y: { disable: true },
+    a11y: {
+      config: {
+        rules: [
+          // Tab panels are not rendered in AllCombinations — aria-controls
+          // references are invalid only in this test harness context.
+          { id: "aria-valid-attr-value", enabled: false },
+        ],
+      },
+    },
   },
 };

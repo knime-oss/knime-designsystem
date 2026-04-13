@@ -113,6 +113,7 @@ const { isTruncated: isSubtextTruncated } = useKdsIsTruncated(subtextEl);
 .kds-list-item {
   position: relative;
   display: flex;
+  flex-shrink: 0;
   gap: var(--kds-spacing-container-0-5x);
   align-items: center;
   width: 100%;

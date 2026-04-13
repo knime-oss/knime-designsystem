@@ -31,6 +31,7 @@ const { isTruncated } = useKdsIsTruncated(labelEl);
 <style scoped>
 .kds-list-item-section-title {
   display: flex;
+  flex-shrink: 0;
   gap: var(--kds-spacing-container-0-25x);
   align-items: center;
   width: 100%;

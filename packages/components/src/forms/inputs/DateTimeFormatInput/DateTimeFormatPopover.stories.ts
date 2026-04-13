@@ -119,7 +119,114 @@ export const TextOverflow: Story = {
     component: DateTimeFormatPopover,
     width: 260,
   }),
-  args: {},
+  args: {
+    selection:
+      "EEEE, MMMM dd, yyyy 'at' HH:mm:ss.SSS ZZZZ '('VV')'  [very-long-custom-suffix]",
+    allDefaultFormats: [
+      {
+        format:
+          "EEEE, MMMM dd, yyyy 'at' HH:mm:ss.SSS ZZZZ '('VV')'  [very-long-custom-suffix]",
+        temporalType: "ZONED_DATE_TIME",
+        category: "STANDARD",
+        example:
+          "Wednesday, September 30, 2025 at 14:05:09.123 Central European Summer Time (Europe/Berlin)  [very-long-custom-suffix]",
+      },
+      {
+        format: "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSS OOOO '['VV']' GGGG cccc LLLL",
+        temporalType: "ZONED_DATE_TIME",
+        category: "STANDARD",
+        example:
+          "2025-09-30T14:05:09.123456789 GMT+02:00 [Europe/Berlin] Anno Domini Wednesday September",
+      },
+      {
+        format: "EEEE, MMMM dd, yyyy 'at' HH:mm:ss.SSS ZZZZ '('VV')'",
+        temporalType: "ZONED_DATE_TIME",
+        category: "STANDARD",
+        example:
+          "Wednesday, September 30, 2025 at 14:05:09.123 Central European Summer Time (Europe/Berlin)",
+      },
+      {
+        format: "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSS OOOO '['VV']' GGGG cccc",
+        temporalType: "ZONED_DATE_TIME",
+        category: "STANDARD",
+        example:
+          "2025-09-30T14:05:09.123456789 GMT+02:00 [Europe/Berlin] Anno Domini Wednesday",
+      },
+      {
+        format:
+          "EEEE, MMMM dd, yyyy 'at' HH:mm:ss.SSS ZZZZ  [very-long-custom-suffix]",
+        temporalType: "ZONED_DATE_TIME",
+        category: "STANDARD",
+        example:
+          "Wednesday, September 30, 2025 at 14:05:09.123 Central European Summer Time  [very-long-custom-suffix]",
+      },
+      {
+        format: "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSS OOOO '['VV']' GGGG LLLL",
+        temporalType: "ZONED_DATE_TIME",
+        category: "STANDARD",
+        example:
+          "2025-09-30T14:05:09.123456789 GMT+02:00 [Europe/Berlin] Anno Domini September",
+      },
+      {
+        format:
+          "EEEE, MMMM dd, yyyy 'at' HH:mm:ss.SSS ZZZZ '('VV')' [very-long-custom-suffix]",
+        temporalType: "ZONED_DATE_TIME",
+        category: "STANDARD",
+        example:
+          "Wednesday, September 30, 2025 at 14:05:09.123 Central European Summer Time (Europe/Berlin) [very-long-custom-suffix]",
+      },
+      {
+        format: "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSS OOOO '['VV']' cccc LLLL",
+        temporalType: "ZONED_DATE_TIME",
+        category: "STANDARD",
+        example:
+          "2025-09-30T14:05:09.123456789 GMT+02:00 [Europe/Berlin] Wednesday September",
+      },
+      {
+        format:
+          "EEEE, MMMM dd, yyyy 'at' HH:mm:ss.SSS ZZZZ '('VV')'   [very-long-custom-suffix]",
+        temporalType: "ZONED_DATE_TIME",
+        category: "STANDARD",
+        example:
+          "Wednesday, September 30, 2025 at 14:05:09.123 Central European Summer Time (Europe/Berlin)   [very-long-custom-suffix]",
+      },
+      {
+        format: "yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSS OOOO '['VV']' GGGG cccc LLLL",
+        temporalType: "ZONED_DATE_TIME",
+        category: "STANDARD",
+        example:
+          "2025-09-30T14:05:09.123456789 GMT+02:00 [Europe/Berlin] Anno Domini Wednesday September",
+      },
+      {
+        format: "EEEE, dd. MMMM yyyy 'um' HH:mm:ss 'Uhr' ZZZZ",
+        temporalType: "DATE_TIME",
+        category: "EUROPEAN",
+        example:
+          "Mittwoch, 30. September 2025 um 14:05:09 Uhr Mitteleuropäische Sommerzeit",
+      },
+      {
+        format:
+          "cccc, LLLL dd, yyyy hh:mm:ss.SSSSSSSSS a OOOO '['VV']' long-overflow-text",
+        temporalType: "DATE_TIME",
+        category: "AMERICAN",
+        example:
+          "Wednesday, September 30, 2025 02:05:09.123456789 PM GMT+02:00 [Europe/Berlin] long-overflow-text",
+      },
+      {
+        format: "EEEE, dd MMMM yyyy GGGG 'extended date with era'",
+        temporalType: "DATE",
+        category: "EUROPEAN",
+        example:
+          "Wednesday, 30 September 2025 Anno Domini extended date with era",
+      },
+      {
+        format: "HH:mm:ss.SSSSSSSSS OOOO '(nanosecond precision)'",
+        temporalType: "TIME",
+        category: "STANDARD",
+        example: "14:05:09.123456789 GMT+02:00 (nanosecond precision)",
+      },
+    ],
+  },
 };
 
 export const DesignComparator: StoryObj<typeof DateTimeFormatPopover> =
