@@ -6,6 +6,7 @@ import { KdsListContainer } from "../../_helper/List/ListContainer";
 import type { KdsListOption } from "../../_helper/List/ListContainer";
 import BaseInput from "../../inputs/BaseInput.vue";
 
+import { DROPDOWN_SEARCH_THRESHOLD } from "./constants";
 import type {
   KdsDropdownOption,
   KdsMultiSelectDropdownContainerProps,
@@ -50,6 +51,12 @@ const filteredOptions = computed<KdsDropdownOption[]>(() => {
 
   return props.possibleValues.filter((option) =>
     option.text.toLowerCase().includes(normalizedQuery),
+  );
+});
+
+const searchable = computed(() => {
+  return (
+    allowNewValues || props.possibleValues.length >= DROPDOWN_SEARCH_THRESHOLD
   );
 });
 
@@ -148,14 +155,18 @@ const onSelectAllOrClearAll = () => {
 defineExpose({
   focus: () => {
     initialSelectedIds.value = new Set(modelValue.value);
-    searchEl.value?.focus();
+    if (searchable.value) {
+      searchEl.value?.focus();
+    } else {
+      listContainerRef.value?.focus();
+    }
   },
 });
 </script>
 
 <template>
   <div class="kds-multi-select-dropdown-options">
-    <div class="kds-multi-select-dropdown-search">
+    <div v-if="searchable" class="kds-multi-select-dropdown-search">
       <BaseInput
         ref="searchEl"
         v-model="searchValue"
@@ -180,7 +191,7 @@ defineExpose({
       :possible-values="loading ? [] : listOptions"
       :loading="loading"
       :empty-text="props.emptyText"
-      controlled-externally
+      :controlled-externally="searchable"
       aria-label="Dropdown options"
       @item-click="$event !== undefined && onItemClick($event)"
     />

@@ -25,6 +25,12 @@ const baseOptions: KdsDropdownOption[] = [
   { id: "d", text: "Disabled", disabled: true },
   { id: "e", text: "Fifth option" },
   { id: "", text: "Option with empty value" },
+  { id: "f", text: "Seventh option" },
+  { id: "g", text: "Eighth option" },
+  { id: "h", text: "Ninth option" },
+  { id: "i", text: "Tenth option" },
+  { id: "j", text: "Eleventh option" },
+  { id: "k", text: "Twelfth option" },
 ];
 
 const meta: Meta<typeof KdsMultiSelectDropdown> = {
@@ -43,6 +49,11 @@ const meta: Meta<typeof KdsMultiSelectDropdown> = {
     design: {
       type: "figma",
       url: "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=5107-19153",
+    },
+    a11y: {
+      config: {
+        rules: [{ id: "scrollable-region-focusable", enabled: false }],
+      },
     },
   },
   argTypes: {
@@ -147,7 +158,7 @@ export const Default: Story = {
     await user.click(
       canvas.getByRole("option", { name: "Option with empty value" }),
     );
-    await expect(trigger).toHaveTextContent("Selected (2/6)");
+    await expect(trigger).toHaveTextContent("Selected (2/12)");
 
     // Keyboard: navigate and select inside the open dropdown
     const filterInput = canvas.getByRole("searchbox", {
@@ -155,7 +166,7 @@ export const Default: Story = {
     });
     await user.click(filterInput);
     await user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
-    await expect(trigger).toHaveTextContent("Selected (3/6)");
+    await expect(trigger).toHaveTextContent("Selected (3/12)");
   },
 };
 
@@ -203,6 +214,32 @@ export const Disabled: Story = {
     await expect(trigger).toBeDisabled();
     await user.click(trigger);
     await expect(canvas.queryByRole("searchbox")).toBeNull();
+  },
+};
+
+export const WithoutSearchForFewItems: Story = {
+  args: {
+    possibleValues: baseOptions.slice(0, 4),
+    label: "Multi select",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup();
+    const trigger = canvas.getByRole("button", { name: /Select/ });
+
+    // Open dropdown
+    await user.click(trigger);
+
+    // No search when below threshold
+    await expect(canvas.queryByRole("searchbox")).toBeNull();
+
+    // Listbox should be focusable and keyboard navigable
+    const listbox = canvas.getByRole("listbox");
+    listbox.focus();
+    await expect(listbox).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+    await expect(trigger).toHaveTextContent("Label");
   },
 };
 

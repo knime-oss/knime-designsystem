@@ -23,6 +23,14 @@ const baseOptions: KdsDropdownOption[] = [
   },
   { id: "c", text: "Another label" },
   { id: "d", text: "Disabled", disabled: true },
+  { id: "e", text: "Fifth option" },
+  { id: "f", text: "Sixth option" },
+  { id: "g", text: "Seventh option" },
+  { id: "h", text: "Eighth option" },
+  { id: "i", text: "Ninth option" },
+  { id: "j", text: "Tenth option" },
+  { id: "k", text: "Eleventh option" },
+  { id: "l", text: "Twelfth option" },
 ];
 
 const meta: Meta<typeof MultiSelectDropdownContainer> = {
@@ -147,7 +155,7 @@ export const Default: Story = {
 
     // Clear search to restore all options
     await user.clear(filterInput);
-    await expect(canvas.getAllByRole("option")).toHaveLength(4);
+    await expect(canvas.getAllByRole("option")).toHaveLength(12);
   },
 };
 
@@ -217,6 +225,29 @@ export const WithSelection: Story = {
     await expect(
       canvas.getByRole("button", { name: "Clear all" }),
     ).toBeVisible();
+  },
+};
+
+export const WithoutSearchForFewItems: Story = {
+  args: {
+    possibleValues: baseOptions.slice(0, 4),
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup();
+
+    await expect(canvas.queryByRole("searchbox")).toBeNull();
+
+    // Listbox should be directly focusable when search is hidden
+    const listbox = canvas.getByRole("listbox");
+    listbox.focus();
+    await expect(listbox).toHaveFocus();
+
+    // Keyboard navigation should work without search input
+    await user.keyboard("{ArrowDown}{Enter}");
+    await expect(
+      canvas.getAllByRole("option", { selected: true }),
+    ).toHaveLength(1);
   },
 };
 
