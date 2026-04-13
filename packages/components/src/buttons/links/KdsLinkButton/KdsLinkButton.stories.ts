@@ -21,7 +21,7 @@ const meta: Meta<typeof KdsLinkButton> = {
   parameters: {
     docs: {
       description: {
-        component: `Same styles as \`KdsButton\`, but rendered as an \`<a>\` element.${buildWrappingComponentDocs(
+        component: `Same styles as \`KdsButton\`, but rendered as an \`<a>\` element. Labeled link buttons automatically show an \`external-link\` trailing icon when the \`to\` URL is external.${buildWrappingComponentDocs(
           "KdsLinkButton",
         )}`,
       },
@@ -133,6 +133,34 @@ export const Filled: Story = {
 
     const link = canvas.getByRole("link", { name: "Button" });
     await expect(link).toBeInTheDocument();
+
+    // Internal link should not show external-link icon
+    await expect(link.querySelector(".kds-icon")).toBeNull();
+  },
+};
+
+export const ExternalLink: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "When `to` points to an external URL, the button automatically shows an `external-link` trailing icon.",
+      },
+    },
+  },
+  args: {
+    variant: "outlined",
+    label: "Visit KNIME",
+    to: "https://www.knime.com",
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const link = canvas.getByRole("link", { name: "Visit KNIME" });
+    await expect(link).toBeInTheDocument();
+
+    // External link should show external-link icon
+    await expect(link.querySelector(".kds-icon")).not.toBeNull();
   },
 };
 
@@ -184,6 +212,14 @@ export const DesignComparator: Story = buildDesignComparatorStory({
 export const AllCombinations: Story = buildAllCombinationsStory({
   component: KdsLinkButton,
   combinationsProps: [
+    {
+      variant: kdsButtonVariants,
+      disabled: [false, true],
+      destructive: [false, true],
+      label: ["Button"],
+      to: ["#internal"],
+      leadingIcon: [undefined, "placeholder"],
+    },
     {
       variant: kdsButtonVariants,
       disabled: [false, true],

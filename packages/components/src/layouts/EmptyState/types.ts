@@ -1,8 +1,4 @@
-import type {
-  KdsButtonProps,
-  KdsLinkButtonProps,
-  KdsLinkProps,
-} from "../../buttons";
+import type { KdsButtonProps, KdsLinkButtonProps } from "../../buttons";
 
 type BaseKdsEmptyStateProps = {
   /** Main headline text displayed in the empty state. */
@@ -18,20 +14,23 @@ type BaseKdsEmptyStateProps = {
 type KdsEmptyStatePropsWithoutButtons = BaseKdsEmptyStateProps & {
   button?: never;
   secondaryButton?: never;
-  secondaryLink?: never;
 };
 
-type SecondaryAction =
-  | {
-      secondaryButton: KdsButtonProps | KdsLinkButtonProps;
-      secondaryLink?: never;
-    }
-  | { secondaryButton?: never; secondaryLink: KdsLinkProps }
-  | { secondaryButton?: never; secondaryLink?: never };
-
 type KdsEmptyStatePropsWithButtons = BaseKdsEmptyStateProps & {
+  /**
+   * Primary action button. Pass `KdsButtonProps` for an action button or
+   * `KdsLinkButtonProps` (with `to`) for a link button. When the object
+   * contains a `to` property, the component renders a link button; otherwise
+   * it renders an action button. Emits `buttonClick` when clicked.
+   */
   button: KdsButtonProps | KdsLinkButtonProps;
-} & SecondaryAction;
+  /**
+   * Optional secondary button. Pass `KdsButtonProps` for an action button or
+   * `KdsLinkButtonProps` (with `to`) for a link button. Only renders when
+   * `button` is also provided. Emits `secondaryButtonClick` when clicked.
+   */
+  secondaryButton?: KdsButtonProps | KdsLinkButtonProps;
+};
 
 export type KdsEmptyStateProps =
   | KdsEmptyStatePropsWithoutButtons
@@ -94,29 +93,9 @@ propTypeTester<KdsEmptyStateProps>({
   button: { label: "Primary" },
   secondaryButton: { label: "Learn More", variant: "outlined", to: "#" },
 });
-// supports secondary link
-propTypeTester<KdsEmptyStateProps>({
-  headline: "headline",
-  button: { label: "Primary" },
-  secondaryLink: { label: "Learn More", to: "#" },
-});
 // secondary button without primary button is not allowed
 // @ts-expect-error - secondary button requires primary button
 propTypeTester<KdsEmptyStateProps>({
   headline: "headline",
   secondaryButton: { label: "Secondary" },
-});
-// secondary link without primary button is not allowed
-// @ts-expect-error - secondary link requires primary button
-propTypeTester<KdsEmptyStateProps>({
-  headline: "headline",
-  secondaryLink: { label: "Learn More", to: "#" },
-});
-// secondary button and secondary link are mutually exclusive
-// @ts-expect-error - secondary button and secondary link are mutually exclusive
-propTypeTester<KdsEmptyStateProps>({
-  headline: "headline",
-  button: { label: "Primary" },
-  secondaryButton: { label: "Secondary" },
-  secondaryLink: { label: "Learn More", to: "#" },
 });

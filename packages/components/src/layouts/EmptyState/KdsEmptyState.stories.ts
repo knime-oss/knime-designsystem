@@ -21,35 +21,7 @@ const meta: Meta<typeof KdsEmptyState> = {
     docs: {
       description: {
         component:
-          "Use `KdsEmptyState` to communicate that a view has *no content to show yet* (e.g. an empty list, nothing selected yet).\n\n" +
-          "**How it works**\n" +
-          "- Provide a `headline` (required) and optionally a `description`.\n" +
-          "- Enable `loadingSpinner` to show a large loading spinner above the headline while content is being prepared.\n" +
-          "- Optionally provide a primary action via the `button` prop, which accepts either `KdsButtonProps` or `KdsLinkButtonProps`.\n" +
-          "  - If the `button` object contains a `to` property, the component renders a link button; otherwise it renders an action button.\n" +
-          "  - In both cases it emits `buttonClick` when the button is clicked.\n" +
-          "- Optionally provide a secondary action next to the primary button (only renders if `button` is also provided). This action can either be a button or a link:\n" +
-          "  - Use `secondaryButton` for a button accepting `KdsButtonProps` or `KdsLinkButtonProps`\n" +
-          "    - If the `secondaryButton` object contains a `to` property, the component renders a link button; otherwise it renders an action button.\n" +
-          "    - In both cases it emits `secondaryButtonClick` when the button is clicked.\n" +
-          "    - **Visual hierarchy guideline:** Use a variant with lower emphasis than the primary button:\n" +
-          "      - Primary filled → Secondary outlined or transparent\n" +
-          "      - Primary outlined → Secondary transparent\n" +
-          "  - Use `secondaryLink` for a text link (`KdsLinkProps`)\n" +
-          "  - `secondaryButton` and `secondaryLink` are mutually exclusive. If `secondaryButton` is provided `secondaryLink` will not be rendered.\n\n" +
-          "- Set `disabled` to visually dim all content and disable all configured actions. Buttons become non-interactive and action events (`buttonClick`, `secondaryButtonClick`) are not emitted.\n\n" +
-          "**Example**\n" +
-          "```vue\n" +
-          "<KdsEmptyState\n" +
-          '  headline="No entries in this list."\n' +
-          '  description="Create your first item to get started."\n' +
-          '  :loading-spinner="true"\n' +
-          "  :button=\"{ label: 'Create item', variant: 'outlined' }\"\n" +
-          "  :secondary-button=\"{ label: 'Open modal', variant: 'transparent' }\"\n" +
-          '  @button-click="onCreate"\n' +
-          '  @secondary-button-click="onOpenModal"\n' +
-          "/>\n" +
-          "```\n",
+          "Use `KdsEmptyState` to communicate that a view has *no content to show yet* (e.g. an empty list, nothing selected yet). Optionally provide up to two buttons with actions (like adding something) or links to documentation.",
       },
     },
     design: {
@@ -60,38 +32,36 @@ const meta: Meta<typeof KdsEmptyState> = {
   argTypes: {
     headline: {
       control: "text",
+      description: "Main headline text displayed in the empty state.",
       table: { category: "props" },
     },
     description: {
       control: "text",
+      description: "Optional description text displayed below the headline.",
       table: { category: "props" },
     },
     button: {
       control: "object",
+      description:
+        "Primary action button. Pass `KdsButtonProps` for an action button or `KdsLinkButtonProps` (with `to`) for a link button.",
       table: { category: "props" },
     },
     secondaryButton: {
       control: "object",
       description:
-        "Optional secondary button. Pass `KdsButtonProps` for an action button or `KdsLinkButtonProps` (with `to`) for a link button. Only renders when `button` is also provided. Mutually exclusive with `secondaryLink`.",
-      table: {
-        category: "props",
-      },
-    },
-    secondaryLink: {
-      control: "object",
-      description:
-        "Optional secondary text link. Pass `KdsLinkProps` (with `label` and `to`). Only renders when `button` is also provided. Mutually exclusive with `secondaryButton`.",
-      table: {
-        category: "props",
-      },
+        "Optional secondary button. Pass `KdsButtonProps` for an action button or `KdsLinkButtonProps` (with `to`) for a link button. Only renders when `button` is also provided.",
+      table: { category: "props" },
     },
     loadingSpinner: {
       control: "boolean",
+      description:
+        "Shows a loading spinner above the headline to indicate loading state.",
       table: { category: "props" },
     },
     disabled: {
       control: "boolean",
+      description:
+        "Visually dims all content to indicate a disabled state. Also disables configured buttons.",
       table: { category: "props" },
     },
     onButtonClick: {
@@ -123,7 +93,6 @@ export const Default: Story = {
     description: "",
     button: undefined,
     secondaryButton: undefined,
-    secondaryLink: undefined,
     loadingSpinner: false,
     disabled: false,
   },
@@ -248,31 +217,14 @@ export const WithLinkButton: Story = {
   },
 };
 
-export const LinkButtonOnly: Story = {
+export const WithSecondaryButton: Story = {
   parameters: {
     docs: {
       description: {
         story:
-          "Render a link button without description to keep the focus on the primary next step.",
-      },
-    },
-  },
-  args: {
-    headline: "No entries in this list.",
-    button: {
-      label: "Learn More",
-      variant: "outlined",
-      to: "https://example.com",
-    },
-  },
-};
-
-export const WithSecondaryAction: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Provide a secondary action alongside the primary button for additional user options (e.g., opening a modal, navigating to documentation). Use a lower-emphasis variant to maintain proper visual hierarchy.",
+          "Provide a secondary action alongside the primary button for additional user options. " +
+          "Use a lower-emphasis variant to maintain proper visual hierarchy. " +
+          "Setting `to` in `secondaryButton` renders a link button instead of an action button.",
       },
     },
   },
@@ -283,9 +235,10 @@ export const WithSecondaryAction: Story = {
       size: "small",
     },
     secondaryButton: {
-      label: "Secondary action",
-      variant: "outlined",
+      label: "Learn more",
+      variant: "transparent",
       size: "small",
+      to: "#learn-more",
     },
     onButtonClick: fn(),
     onSecondaryButtonClick: fn(),
@@ -294,57 +247,29 @@ export const WithSecondaryAction: Story = {
     const canvas = within(canvasElement);
     const user = userEvent.setup();
 
-    // both buttons should be rendered
+    // primary button and secondary link button should be rendered
     const primaryButton = canvas.getByRole("button", { name: "Create action" });
-    const secondaryButton = canvas.getByRole("button", {
-      name: "Secondary action",
+    const secondaryLinkButton = canvas.getByRole("link", {
+      name: "Learn more",
     });
     await expect(primaryButton).toBeInTheDocument();
-    await expect(secondaryButton).toBeInTheDocument();
+    await expect(secondaryLinkButton).toBeInTheDocument();
 
-    // mouse click on secondary button emits secondaryButtonClick
-    await user.click(secondaryButton);
+    // prevent actual navigation in the test environment
+    secondaryLinkButton.addEventListener("click", (event) => {
+      event.preventDefault();
+    });
+
+    // mouse click on secondary link button emits secondaryButtonClick
+    await user.click(secondaryLinkButton);
     await expect(args.onSecondaryButtonClick).toHaveBeenCalledTimes(1);
     await expect(args.onButtonClick).not.toHaveBeenCalled();
 
-    // keyboard interaction on secondary button
-    secondaryButton.focus();
+    // keyboard interaction on secondary link button
+    secondaryLinkButton.focus();
     await user.keyboard("{Enter}");
     await expect(args.onSecondaryButtonClick).toHaveBeenCalledTimes(2);
     await expect(args.onButtonClick).not.toHaveBeenCalled();
-  },
-};
-
-export const WithSecondaryLink: Story = {
-  parameters: {
-    docs: {
-      description: {
-        story:
-          "Provide a secondary action alongside the primary button for additional user options (e.g., opening a modal, navigating to documentation). Use a lower-emphasis variant to maintain proper visual hierarchy.",
-      },
-    },
-  },
-  args: {
-    headline: "No entries in this list.",
-    button: {
-      label: "Create action",
-      size: "small",
-    },
-    secondaryLink: {
-      label: "Secondary link",
-      to: "https://knime.com",
-    },
-  },
-  play: async ({ canvasElement }) => {
-    const canvas = within(canvasElement);
-
-    // one button and one link should be rendered
-    const primaryButton = canvas.getByRole("button", { name: "Create action" });
-    const secondaryLink = canvas.getByRole("link", {
-      name: "Secondary link",
-    });
-    await expect(primaryButton).toBeInTheDocument();
-    await expect(secondaryLink).toBeInTheDocument();
   },
 };
 
@@ -404,27 +329,36 @@ export const TextOverflow: Story = {
     description:
       "This is a very long helper text that should also overflow and wrap properly when there is not enough space available for the content",
     button: { label: "Create Item", variant: "outlined" },
-    secondaryLink: { label: "Learn more", to: "https://example.com" },
+    secondaryButton: {
+      label: "Learn more",
+      variant: "transparent",
+      size: "small",
+      to: "https://example.com",
+    },
     loadingSpinner: true,
   },
 };
 
 export const DesignComparator: Story = buildDesignComparatorStory({
   component: KdsEmptyState,
-  wrapperStyle: { width: "205px", display: "flex", justifyContent: "center" },
+  wrapperStyle: { width: "200px", display: "flex", justifyContent: "center" },
   designsToCompare: {
     Variants: {
       props: {
         headline: "No {entries in this list}.",
       },
       variants: {
-        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=7118-357843":
+        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=23585-428444":
           {},
-        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=7118-357848":
+        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=24055-287892":
           {
-            description: "Here is a smaller description of the state.",
+            button: {
+              label: "{Label}",
+              variant: "outlined",
+              size: "small",
+            },
           },
-        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=7118-357853":
+        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=23585-428445":
           {
             description: "Here is a smaller description of the state.",
             button: {
@@ -433,7 +367,7 @@ export const DesignComparator: Story = buildDesignComparatorStory({
               size: "small",
             },
           },
-        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=19417-80603":
+        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=23585-428447":
           {
             description: "Here is a smaller description of the state.",
             button: {
@@ -443,7 +377,35 @@ export const DesignComparator: Story = buildDesignComparatorStory({
             },
             loadingSpinner: true,
           },
-        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=23399-186508":
+        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=23585-428448":
+          {
+            description: "Here is a smaller description of the state.",
+            button: {
+              label: "{Label}",
+              variant: "filled",
+              size: "small",
+            },
+            secondaryButton: {
+              label: "{Label}",
+              variant: "outlined",
+              size: "small",
+            },
+          },
+        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=23585-428449":
+          {
+            description: "Here is a smaller description of the state.",
+            button: {
+              label: "{Label}",
+              variant: "filled",
+              size: "small",
+            },
+            secondaryButton: {
+              label: "{Label}",
+              variant: "transparent",
+              size: "small",
+            },
+          },
+        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=23585-428450":
           {
             description: "Here is a smaller description of the state.",
             button: {
@@ -456,7 +418,36 @@ export const DesignComparator: Story = buildDesignComparatorStory({
               variant: "transparent",
               size: "small",
             },
-            loadingSpinner: true,
+          },
+        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=23585-428451":
+          {
+            description: "Here is a smaller description of the state.",
+            button: {
+              label: "{Label}",
+              variant: "filled",
+              size: "small",
+            },
+            secondaryButton: {
+              label: "External Link",
+              variant: "transparent",
+              size: "small",
+              to: "https://knime.com",
+            },
+          },
+        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=23585-428452":
+          {
+            description: "Here is a smaller description of the state.",
+            button: {
+              label: "{Label}",
+              variant: "outlined",
+              size: "small",
+            },
+            secondaryButton: {
+              label: "External Link",
+              variant: "transparent",
+              size: "small",
+              to: "https://knime.com",
+            },
           },
       },
     },
@@ -502,11 +493,6 @@ export const AllCombinations: Story = buildAllCombinationsStory({
         ...secondaryVariants.map(buildSecondaryLinkButton),
       ];
 
-      const secondaryLink: KdsEmptyStateProps["secondaryLink"] = {
-        label: "Learn More",
-        to: "https://example.com",
-      };
-
       const baseProps = {
         headline: ["No entries in this list."],
         description: [undefined, "Here is a smaller description of the state."],
@@ -522,18 +508,8 @@ export const AllCombinations: Story = buildAllCombinationsStory({
         },
         {
           ...baseProps,
-          button: [{ label: "Create Item", variant }],
-          secondaryLink: [undefined, secondaryLink],
-        },
-        {
-          ...baseProps,
           button: [{ label: "Learn More", variant, to: "https://example.com" }],
           secondaryButton: secondaryButtons,
-        },
-        {
-          ...baseProps,
-          button: [{ label: "Learn More", variant, to: "https://example.com" }],
-          secondaryLink: [undefined, secondaryLink],
         },
       ];
     }),

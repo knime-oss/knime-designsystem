@@ -3,7 +3,6 @@ import { computed } from "vue";
 
 import KdsLoadingSpinner from "../../accessories/LoadingSpinner/KdsLoadingSpinner.vue";
 import KdsButton from "../../buttons/KdsButton/KdsButton.vue";
-import KdsLink from "../../buttons/links/KdsLink/KdsLink.vue";
 import KdsLinkButton from "../../buttons/links/KdsLinkButton/KdsLinkButton.vue";
 
 import type { KdsEmptyStateProps } from "./types";
@@ -76,11 +75,6 @@ const secondaryButtonComponent = computed(() =>
         v-bind="props.secondaryButton"
         :disabled="props.secondaryButton?.disabled || disabled"
         @click="!disabled && emit('secondaryButtonClick', $event)"
-      />
-      <KdsLink
-        v-else-if="props.secondaryLink"
-        v-bind="props.secondaryLink"
-        :disabled="props.secondaryLink?.disabled || disabled"
       />
     </div>
   </div>

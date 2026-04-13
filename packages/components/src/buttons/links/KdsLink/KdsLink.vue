@@ -4,6 +4,7 @@ import prettyBytes from "pretty-bytes";
 
 import KdsIcon from "../../../accessories/Icon/KdsIcon.vue";
 import { resolveNuxtLinkComponent } from "../../../util/nuxtComponentResolver";
+import { isExternalUrl } from "../linkUtils";
 
 import type { KdsLinkProps } from "./types";
 
@@ -24,31 +25,12 @@ const emit = defineEmits<{
 
 const linkComponent = resolveNuxtLinkComponent();
 
-function inferVariantFromTo(to: KdsLinkProps["to"]): "internal" | "external" {
-  const normalized = to.trim();
-  if (!normalized) {
-    return "internal";
-  }
-
-  if (
-    normalized.startsWith("#") ||
-    (normalized.startsWith("/") && !normalized.startsWith("//")) ||
-    normalized.startsWith("./") ||
-    normalized.startsWith("../") ||
-    normalized.startsWith("?")
-  ) {
-    return "internal";
-  }
-
-  return "external";
-}
-
 const variant = computed(() => {
   if (download || fileSize !== undefined) {
     return "document";
   }
 
-  return inferVariantFromTo(to);
+  return isExternalUrl(to) ? "external" : "internal";
 });
 
 const effectiveTarget = computed(

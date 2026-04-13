@@ -3,19 +3,31 @@ import { computed } from "vue";
 
 import { resolveNuxtLinkComponent } from "../../../util/nuxtComponentResolver";
 import BaseButton from "../../BaseButton.vue";
+import { isExternalUrl } from "../linkUtils";
 
 import type { KdsLinkButtonProps } from "./types";
 
 const {
   variant = "filled",
+  disabled = false,
   download = undefined,
   rel = null,
   target = null,
-  ...props
+  ...rawProps
 } = defineProps<KdsLinkButtonProps>();
 
+const props = computed(() => {
+  if (isExternalUrl(rawProps.to)) {
+    return {
+      ...rawProps,
+      trailingIcon: "external-link" as const,
+    } as typeof rawProps;
+  }
+  return rawProps;
+});
+
 const component = computed(() => {
-  if (props.disabled) {
+  if (disabled) {
     return "button";
   }
   return resolveNuxtLinkComponent();
@@ -30,6 +42,7 @@ const emit = defineEmits<{
   <BaseButton
     v-bind="props"
     :variant="variant"
+    :disabled="disabled"
     :download="download"
     :rel="rel"
     :target="target"
