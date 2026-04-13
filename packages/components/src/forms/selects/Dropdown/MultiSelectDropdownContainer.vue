@@ -160,7 +160,7 @@ defineExpose({
         ref="searchEl"
         v-model="searchValue"
         type="search"
-        placeholder="Search"
+        :placeholder="allowNewValues ? 'Search or add new' : 'Search'"
         :aria-label="'Filter options'"
         :aria-activedescendant="listContainerRef?.activeDescendant"
         leading-icon="search"

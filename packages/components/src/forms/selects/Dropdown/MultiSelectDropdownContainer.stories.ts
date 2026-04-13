@@ -121,6 +121,10 @@ export const Default: Story = {
     const filterInput = canvas.getByRole("searchbox", {
       name: "Filter options",
     });
+
+    // Default placeholder (no allowNewValues)
+    await expect(filterInput).toHaveAttribute("placeholder", "Search");
+
     await user.click(filterInput);
 
     // Keyboard: Enter selects the focused (first) item
@@ -273,6 +277,12 @@ export const AllowNewValues: Story = {
     const filterInput = canvas.getByRole("searchbox", {
       name: "Filter options",
     });
+
+    // Placeholder should hint at adding new values when allowNewValues is enabled
+    await expect(filterInput).toHaveAttribute(
+      "placeholder",
+      "Search or add new",
+    );
 
     // Type a new value that doesn't exist in options
     await user.type(filterInput, "Brand new");
