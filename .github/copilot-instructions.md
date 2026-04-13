@@ -266,6 +266,7 @@ export type { KdsButtonVariant } from "./types";
 - Define all props in stories as category "props" ordered by importance for users and similar to other stories.
 - Remove `description` for props in `argTypes` -> rely on the generated docs based on the component's JSDoc comments.
 - Provide arg values for all props, e.g. false for boolean and "" for string props in the same order.
+- Hide all `on*` event args (e.g. `onClick`, `onClose`, `onButtonClick`) from the Storybook controls panel via `table: { disable: true }` in `argTypes`. Provide their `fn()` spy in the meta-level `args` so play tests can assert on them. Be aware that a meta-level spy can be reused across stories in the same file, which means its call history may leak between stories. If a story relies on a fresh mock state for assertions such as `toHaveBeenCalledTimes(...)` or `not.toHaveBeenCalled()`, override that spy in the story-level `args` or clear it at the start of the `play` function before asserting on call counts.
 - Provide stories for important prop combinations in the same order (if possible).
 - Test the desired behavior (e.g. disabled state) via storybook play function.
 - Always test **both mouse and keyboard interaction** in the **Default story's** play test. Only split mouse and keyboard into separate stories when the component cannot be reset to its initial state after one interaction method (e.g. a radio button that cannot be unselected).

@@ -48,6 +48,9 @@ const meta: Meta<typeof KdsModal> = {
     height: {
       options: kdsModalHeightSizes,
     },
+    onClose: {
+      table: { disable: true },
+    },
   },
   args: {
     onClose: fn(),

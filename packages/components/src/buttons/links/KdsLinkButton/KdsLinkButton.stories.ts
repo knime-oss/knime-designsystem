@@ -94,6 +94,9 @@ const meta: Meta<typeof KdsLinkButton> = {
       control: "text",
       table: { category: "props" },
     },
+    onClick: {
+      table: { disable: true },
+    },
   },
   args: {
     label: "Button",

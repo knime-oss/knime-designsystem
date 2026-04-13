@@ -32,6 +32,12 @@ const meta: Meta<typeof KdsResponsiveButtonGroup> = {
       options: kdsResponsiveButtonGroupAlignments,
       table: { category: "props" },
     },
+    onButtonClick: {
+      table: { disable: true },
+    },
+  },
+  args: {
+    onButtonClick: fn(),
   },
 };
 
@@ -55,7 +61,6 @@ export const Default: Story = {
       { id: "duplicate", label: "Duplicate" },
     ],
     alignment: "left",
-    onButtonClick: fn(),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -110,7 +115,6 @@ export const WithOverflow: Story = {
       },
       { id: "delete", label: "Delete", destructive: true },
     ],
-    onButtonClick: fn(),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -156,7 +160,6 @@ export const WithRightAlignment: Story = {
       { id: "duplicate", label: "Duplicate" },
     ],
     alignment: "right",
-    onButtonClick: fn(),
   },
 };
 
@@ -194,7 +197,6 @@ export const WithIcons: Story = {
         destructive: true,
       },
     ],
-    onButtonClick: fn(),
   },
 };
 
@@ -266,7 +268,6 @@ export const MixedVariants: Story = {
         variant: "transparent",
       },
     ],
-    onButtonClick: fn(),
   },
 };
 
@@ -285,7 +286,6 @@ export const WithDestructive: Story = {
       { id: "edit", label: "Edit" },
       { id: "delete", label: "Delete", destructive: true },
     ],
-    onButtonClick: fn(),
   },
 };
 
@@ -319,7 +319,6 @@ export const WithTooltips: Story = {
         title: "Permanently delete this item",
       },
     ],
-    onButtonClick: fn(),
   },
 };
 
@@ -340,6 +339,5 @@ export const TextOverflow: Story = {
       },
       { id: "short", label: "Short" },
     ],
-    onButtonClick: fn(),
   },
 };

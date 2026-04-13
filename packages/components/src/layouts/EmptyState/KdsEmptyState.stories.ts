@@ -66,6 +66,12 @@ const meta: Meta<typeof KdsEmptyState> = {
         "Shows a loading spinner above the headline to indicate loading state.",
       table: { category: "props" },
     },
+    onButtonClick: {
+      table: { disable: true },
+    },
+  },
+  args: {
+    onButtonClick: fn(),
   },
 };
 
@@ -132,7 +138,6 @@ export const WithActionButton: Story = {
     headline: "No entries in this list.",
     description: "Here is a smaller description of the state.",
     button: { label: "Create Item", variant: "outlined" },
-    onButtonClick: fn(),
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -172,7 +177,6 @@ export const WithLoadingSpinner: Story = {
     description: "Here is a smaller description of the state.",
     button: { label: "{Label}", variant: "outlined", size: "small" },
     loadingSpinner: true,
-    onButtonClick: fn(),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -198,7 +202,6 @@ export const WithLinkButton: Story = {
       variant: "outlined",
       to: "https://example.com",
     },
-    onButtonClick: fn(),
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

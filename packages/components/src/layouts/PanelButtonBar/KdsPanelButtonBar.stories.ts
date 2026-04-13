@@ -40,6 +40,12 @@ const meta: Meta<typeof KdsPanelButtonBar> = {
       control: "boolean",
       table: { category: "props" },
     },
+    onCancel: {
+      table: { disable: true },
+    },
+    onApply: {
+      table: { disable: true },
+    },
   },
   args: {
     cancelLabel: "Cancel",
@@ -139,27 +145,17 @@ export const TextOverflow: Story = {
 
 export const DesignComparator: Story = buildDesignComparatorStory({
   component: KdsPanelButtonBar,
+  wrapperStyle: "width: 356px",
   designsToCompare: {
     default: {
       props: {
-        cancelLabel: "Cancel",
-        applyLabel: "Apply",
+        cancelLabel: "Discard",
+        applyLabel: "Execute",
         disabled: false,
       },
       variants: {
         "https://www.figma.com/design/U0Zeeyyhum7oH2qOL7igas/%F0%9F%93%90-kds-Templates?node-id=2003-5495":
           {},
-      },
-    },
-    disabled: {
-      props: {
-        cancelLabel: "Cancel",
-        applyLabel: "Apply",
-        disabled: true,
-      },
-      variants: {
-        "https://www.figma.com/design/U0Zeeyyhum7oH2qOL7igas/%F0%9F%93%90-kds-Templates?node-id=2003-5495":
-          { disabled: true },
       },
     },
   },

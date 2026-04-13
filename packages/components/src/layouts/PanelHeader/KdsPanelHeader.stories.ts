@@ -32,6 +32,9 @@ const meta: Meta<typeof KdsPanelHeader> = {
       control: "text",
       table: { category: "props" },
     },
+    onClose: {
+      table: { disable: true },
+    },
   },
   args: {
     headline: "Headline",
@@ -89,6 +92,7 @@ export const TextOverflow: Story = {
 
 export const DesignComparator: Story = buildDesignComparatorStory({
   component: KdsPanelHeader,
+  wrapperStyle: "width: 412px",
   designsToCompare: {
     default: {
       props: {
