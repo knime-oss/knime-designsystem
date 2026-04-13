@@ -3,6 +3,7 @@ import { computed } from "vue";
 
 import KdsLoadingSpinner from "../../accessories/LoadingSpinner/KdsLoadingSpinner.vue";
 import KdsButton from "../../buttons/KdsButton/KdsButton.vue";
+import KdsLink from "../../buttons/links/KdsLink/KdsLink.vue";
 import KdsLinkButton from "../../buttons/links/KdsLinkButton/KdsLinkButton.vue";
 
 import type { KdsEmptyStateProps } from "./types";
@@ -16,6 +17,12 @@ const emit = defineEmits<{
    * This event is only emitted when the `button` prop is provided.
    */
   buttonClick: [event: MouseEvent];
+  /**
+   * Fired when the secondary button is clicked
+   *
+   * This event is only emitted when the `secondaryButton` prop is provided.
+   */
+  secondaryButtonClick: [event: MouseEvent];
 }>();
 
 const isLinkButton = computed(
@@ -25,27 +32,45 @@ const isLinkButton = computed(
 const buttonComponent = computed(() =>
   isLinkButton.value ? KdsLinkButton : KdsButton,
 );
+
+const isSecondaryLinkButton = computed(
+  () =>
+    props.secondaryButton &&
+    "to" in props.secondaryButton &&
+    props.secondaryButton.to !== undefined,
+);
+
+const secondaryButtonComponent = computed(() =>
+  isSecondaryLinkButton.value ? KdsLinkButton : KdsButton,
+);
 </script>
 
 <template>
   <div class="kds-empty-state">
     <KdsLoadingSpinner
-      v-if="props.loadingSpinner"
+      v-if="loadingSpinner"
       data-testid="loading-spinner"
       size="large"
       variant="onSurface"
       aria-hidden="true"
     />
-    <p class="kds-empty-state-headline">{{ props.headline }}</p>
-    <p v-if="props.description" class="kds-empty-state-description">
-      {{ props.description }}
+    <p class="kds-empty-state-headline">{{ headline }}</p>
+    <p v-if="description" class="kds-empty-state-description">
+      {{ description }}
     </p>
-    <div v-if="props.button" class="kds-empty-state-action">
+    <div v-if="button" class="kds-empty-state-action">
       <component
         :is="buttonComponent"
-        v-bind="props.button"
+        v-bind="button"
         @click="emit('buttonClick', $event)"
       />
+      <component
+        :is="secondaryButtonComponent"
+        v-if="secondaryButton"
+        v-bind="secondaryButton"
+        @click="emit('secondaryButtonClick', $event)"
+      />
+      <KdsLink v-else-if="secondaryLink" v-bind="secondaryLink" />
     </div>
   </div>
 </template>
@@ -75,6 +100,11 @@ const buttonComponent = computed(() =>
 }
 
 .kds-empty-state-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kds-spacing-container-0-5x);
+  justify-content: center;
+  max-width: 100%;
   margin-top: var(--kds-spacing-container-0-12x);
 }
 </style>

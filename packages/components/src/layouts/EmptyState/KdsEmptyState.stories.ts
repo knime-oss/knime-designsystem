@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/vue3-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 
-import { kdsButtonVariants } from "../../buttons";
+import { type KdsButtonProps, kdsButtonVariants } from "../../buttons";
 import {
   buildAllCombinationsStory,
   buildDesignComparatorStory,
@@ -9,6 +9,7 @@ import {
 } from "../../test-utils/storybook";
 
 import KdsEmptyState from "./KdsEmptyState.vue";
+import type { KdsEmptyStateProps } from "./types";
 
 type Story = StoryObj<typeof KdsEmptyState>;
 
@@ -24,8 +25,18 @@ const meta: Meta<typeof KdsEmptyState> = {
           "**How it works**\n" +
           "- Provide a `headline` (required) and optionally a `description`.\n" +
           "- Enable `loadingSpinner` to show a large loading spinner above the headline while content is being prepared.\n" +
-          "- Optionally provide a primary next step via the `button` prop, which accepts either `KdsButtonProps` or `KdsLinkButtonProps`.\n" +
-          "- If the `button` object contains a `to` property, the component renders a link button; otherwise it renders an action button. In both cases it emits `buttonClick` when the button is clicked.\n\n" +
+          "- Optionally provide a primary action via the `button` prop, which accepts either `KdsButtonProps` or `KdsLinkButtonProps`.\n" +
+          "  - If the `button` object contains a `to` property, the component renders a link button; otherwise it renders an action button.\n" +
+          "  - In both cases it emits `buttonClick` when the button is clicked.\n" +
+          "- Optionally provide a secondary action next to the primary button (only renders if `button` is also provided). This action can either be a button or a link:\n" +
+          "  - Use `secondaryButton` for a button accepting `KdsButtonProps` or `KdsLinkButtonProps`\n" +
+          "    - If the `secondaryButton` object contains a `to` property, the component renders a link button; otherwise it renders an action button.\n" +
+          "    - In both cases it emits `secondaryButtonClick` when the button is clicked.\n" +
+          "    - **Visual hierarchy guideline:** Use a variant with lower emphasis than the primary button:\n" +
+          "      - Primary filled → Secondary outlined or transparent\n" +
+          "      - Primary outlined → Secondary transparent\n" +
+          "  - Use `secondaryLink` for a text link (`KdsLinkProps`)\n" +
+          "  - `secondaryButton` and `secondaryLink` are mutually exclusive. If `secondaryButton` is provided `secondaryLink` will not be rendered.\n\n" +
           "**Example**\n" +
           "```vue\n" +
           "<KdsEmptyState\n" +
@@ -33,7 +44,9 @@ const meta: Meta<typeof KdsEmptyState> = {
           '  description="Create your first item to get started."\n' +
           '  :loading-spinner="true"\n' +
           "  :button=\"{ label: 'Create item', variant: 'outlined' }\"\n" +
+          "  :secondary-button=\"{ label: 'Open modal', variant: 'transparent' }\"\n" +
           '  @button-click="onCreate"\n' +
+          '  @secondary-button-click="onOpenModal"\n' +
           "/>\n" +
           "```\n",
       },
@@ -59,6 +72,22 @@ const meta: Meta<typeof KdsEmptyState> = {
       description:
         "Optional button configuration. Pass `KdsButtonProps` for an action button or `KdsLinkButtonProps` (with `to`) for a link button.",
       table: { category: "props" },
+    },
+    secondaryButton: {
+      control: "object",
+      description:
+        "Optional secondary button. Pass `KdsButtonProps` for an action button or `KdsLinkButtonProps` (with `to`) for a link button. Only renders when `button` is also provided. Mutually exclusive with `secondaryLink`.",
+      table: {
+        category: "props",
+      },
+    },
+    secondaryLink: {
+      control: "object",
+      description:
+        "Optional secondary text link. Pass `KdsLinkProps` (with `label` and `to`). Only renders when `button` is also provided. Mutually exclusive with `secondaryButton`.",
+      table: {
+        category: "props",
+      },
     },
     loadingSpinner: {
       control: "boolean",
@@ -90,6 +119,8 @@ export const Default: Story = {
     headline: "No entries in this list.",
     description: "",
     button: undefined,
+    secondaryButton: undefined,
+    secondaryLink: undefined,
     loadingSpinner: false,
   },
   play: async ({ canvasElement }) => {
@@ -232,6 +263,54 @@ export const LinkButtonOnly: Story = {
   },
 };
 
+export const WithSecondaryAction: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Provide a secondary action alongside the primary button for additional user options (e.g., opening a modal, navigating to documentation). Use a lower-emphasis variant to maintain proper visual hierarchy.",
+      },
+    },
+  },
+  args: {
+    headline: "No entries in this list.",
+    button: {
+      label: "Create action",
+      size: "small",
+    },
+    secondaryButton: {
+      label: "Secondary action",
+      variant: "outlined",
+      size: "small",
+    },
+    onButtonClick: fn(),
+    onSecondaryButtonClick: fn(),
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const user = userEvent.setup();
+
+    // both buttons should be rendered
+    const primaryButton = canvas.getByRole("button", { name: "Create action" });
+    const secondaryButton = canvas.getByRole("button", {
+      name: "Secondary action",
+    });
+    await expect(primaryButton).toBeInTheDocument();
+    await expect(secondaryButton).toBeInTheDocument();
+
+    // mouse click on secondary button emits secondaryButtonClick
+    await user.click(secondaryButton);
+    await expect(args.onSecondaryButtonClick).toHaveBeenCalledTimes(1);
+    await expect(args.onButtonClick).not.toHaveBeenCalled();
+
+    // keyboard interaction on secondary button
+    secondaryButton.focus();
+    await user.keyboard("{Enter}");
+    await expect(args.onSecondaryButtonClick).toHaveBeenCalledTimes(2);
+    await expect(args.onButtonClick).not.toHaveBeenCalled();
+  },
+};
+
 export const TextOverflow: Story = {
   ...buildTextOverflowStory({
     component: KdsEmptyState,
@@ -243,6 +322,7 @@ export const TextOverflow: Story = {
     description:
       "This is a very long helper text that should also overflow and wrap properly when there is not enough space available for the content",
     button: { label: "Create Item", variant: "outlined" },
+    secondaryLink: { label: "Learn more", to: "https://example.com" },
     loadingSpinner: true,
   },
 };
@@ -281,11 +361,31 @@ export const DesignComparator: Story = buildDesignComparatorStory({
             },
             loadingSpinner: true,
           },
+        "https://www.figma.com/design/AqT6Q5R4KyYqUb6n5uO2XE/%F0%9F%A7%A9-kds-Components?node-id=23399-186508":
+          {
+            description: "Here is a smaller description of the state.",
+            button: {
+              label: "{Label}",
+              variant: "outlined",
+              size: "small",
+            },
+            secondaryButton: {
+              label: "{Label}",
+              variant: "transparent",
+              size: "small",
+            },
+            loadingSpinner: true,
+          },
       },
     },
   },
 });
 
+const secondaryVariantsByPrimary = {
+  filled: ["outlined", "transparent"],
+  outlined: ["transparent"],
+  transparent: [],
+};
 export const AllCombinations: Story = buildAllCombinationsStory({
   component: KdsEmptyState,
   combinationsProps: [
@@ -294,23 +394,64 @@ export const AllCombinations: Story = buildAllCombinationsStory({
       description: [undefined, "Here is a smaller description of the state."],
       loadingSpinner: [false, true],
     },
-    ...kdsButtonVariants.map((variant) => ({
-      headline: ["No entries in this list."],
-      description: [undefined, "Here is a smaller description of the state."],
-      loadingSpinner: [false, true],
-      button: [{ label: "Create Item", variant }],
-    })),
-    ...kdsButtonVariants.map((variant) => ({
-      headline: ["No entries in this list."],
-      description: [undefined, "Here is a smaller description of the state."],
-      loadingSpinner: [false, true],
-      button: [
+    ...kdsButtonVariants.flatMap((variant) => {
+      // build only secondary button variants we want to allow even if it is not enforced in code
+      const secondaryVariants = secondaryVariantsByPrimary[variant] ?? [];
+
+      const buildSecondaryButton = (
+        secondaryVariant: string,
+      ): KdsButtonProps => ({
+        label: "Open modal",
+        variant: secondaryVariant as KdsButtonProps["variant"],
+      });
+
+      const buildSecondaryLinkButton = (
+        secondaryVariant: string,
+      ): NonNullable<KdsEmptyStateProps["secondaryButton"]> => ({
+        label: "Learn More",
+        variant: secondaryVariant as KdsButtonProps["variant"],
+        to: "https://example.com",
+      });
+
+      const secondaryButtons = [
+        undefined,
+        ...secondaryVariants.map(buildSecondaryButton),
+        ...secondaryVariants.map(buildSecondaryLinkButton),
+      ];
+
+      const secondaryLink: KdsEmptyStateProps["secondaryLink"] = {
+        label: "Learn More",
+        to: "https://example.com",
+      };
+
+      const baseProps = {
+        headline: ["No entries in this list."],
+        description: [undefined, "Here is a smaller description of the state."],
+        loadingSpinner: [false, true],
+      };
+
+      return [
         {
-          label: "Learn More",
-          variant,
-          to: "https://example.com",
+          ...baseProps,
+          button: [{ label: "Create Item", variant }],
+          secondaryButton: secondaryButtons,
         },
-      ],
-    })),
+        {
+          ...baseProps,
+          button: [{ label: "Create Item", variant }],
+          secondaryLink: [undefined, secondaryLink],
+        },
+        {
+          ...baseProps,
+          button: [{ label: "Learn More", variant, to: "https://example.com" }],
+          secondaryButton: secondaryButtons,
+        },
+        {
+          ...baseProps,
+          button: [{ label: "Learn More", variant, to: "https://example.com" }],
+          secondaryLink: [undefined, secondaryLink],
+        },
+      ];
+    }),
   ],
 });

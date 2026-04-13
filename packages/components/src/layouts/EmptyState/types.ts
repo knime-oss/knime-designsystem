@@ -1,11 +1,36 @@
-import type { KdsButtonProps, KdsLinkButtonProps } from "../../buttons";
+import type {
+  KdsButtonProps,
+  KdsLinkButtonProps,
+  KdsLinkProps,
+} from "../../buttons";
 
-export type KdsEmptyStateProps = {
+type BaseKdsEmptyStateProps = {
   headline: string;
   description?: string;
-  button?: KdsButtonProps | KdsLinkButtonProps;
   loadingSpinner?: boolean;
 };
+
+type KdsEmptyStatePropsWithoutButtons = BaseKdsEmptyStateProps & {
+  button?: never;
+  secondaryButton?: never;
+  secondaryLink?: never;
+};
+
+type SecondaryAction =
+  | {
+      secondaryButton: KdsButtonProps | KdsLinkButtonProps;
+      secondaryLink?: never;
+    }
+  | { secondaryButton?: never; secondaryLink: KdsLinkProps }
+  | { secondaryButton?: never; secondaryLink?: never };
+
+type KdsEmptyStatePropsWithButtons = BaseKdsEmptyStateProps & {
+  button: KdsButtonProps | KdsLinkButtonProps;
+} & SecondaryAction;
+
+export type KdsEmptyStateProps =
+  | KdsEmptyStatePropsWithoutButtons
+  | KdsEmptyStatePropsWithButtons;
 
 /**
  * Testers
@@ -46,4 +71,42 @@ propTypeTester<KdsEmptyStateProps>({
   headline: "headline",
   // @ts-expect-error - button requires at least label or leadingIcon
   button: { to: "#" },
+});
+// supports secondary button (KdsButton)
+propTypeTester<KdsEmptyStateProps>({
+  headline: "headline",
+  button: { label: "Primary" },
+  secondaryButton: { label: "Secondary", variant: "outlined" },
+});
+// supports secondary button (KdsLinkButton)
+propTypeTester<KdsEmptyStateProps>({
+  headline: "headline",
+  button: { label: "Primary" },
+  secondaryButton: { label: "Learn More", variant: "outlined", to: "#" },
+});
+// supports secondary link
+propTypeTester<KdsEmptyStateProps>({
+  headline: "headline",
+  button: { label: "Primary" },
+  secondaryLink: { label: "Learn More", to: "#" },
+});
+// secondary button without primary button is not allowed
+// @ts-expect-error - secondary button requires primary button
+propTypeTester<KdsEmptyStateProps>({
+  headline: "headline",
+  secondaryButton: { label: "Secondary" },
+});
+// secondary link without primary button is not allowed
+// @ts-expect-error - secondary link requires primary button
+propTypeTester<KdsEmptyStateProps>({
+  headline: "headline",
+  secondaryLink: { label: "Learn More", to: "#" },
+});
+// secondary button and secondary link are mutually exclusive
+// @ts-expect-error - secondary button and secondary link are mutually exclusive
+propTypeTester<KdsEmptyStateProps>({
+  headline: "headline",
+  button: { label: "Primary" },
+  secondaryButton: { label: "Secondary" },
+  secondaryLink: { label: "Learn More", to: "#" },
 });
