@@ -165,6 +165,112 @@
             "$description": "Text background color for mark text or highlighting searchterms"
           }
         }
+      },
+      "Avatar": {
+        "background": {
+          "red": {
+            "$type": "color",
+            "$value": "{kds.core.color.red.250}",
+            "$description": "Themed background color for the Avatar component."
+          },
+          "orange": {
+            "$type": "color",
+            "$value": "{kds.core.color.orange.250}",
+            "$description": "Themed background color for the Avatar component."
+          },
+          "yellow": {
+            "$type": "color",
+            "$value": "{kds.core.color.yellow.250}",
+            "$description": "Themed background color for the Avatar component."
+          },
+          "green": {
+            "$type": "color",
+            "$value": "{kds.core.color.green.250}",
+            "$description": "Themed background color for the Avatar component."
+          },
+          "teal": {
+            "$type": "color",
+            "$value": "{kds.core.color.teal.250}",
+            "$description": "Themed background color for the Avatar component."
+          },
+          "blue": {
+            "$type": "color",
+            "$value": "{kds.core.color.blue.250}",
+            "$description": "Themed background color for the Avatar component."
+          },
+          "purple": {
+            "$type": "color",
+            "$value": "{kds.core.color.purple.250}",
+            "$description": "Themed background color for the Avatar component."
+          },
+          "aquamarine": {
+            "$type": "color",
+            "$value": "{kds.core.color.aquamarine.250}",
+            "$description": "Themed background color for the Avatar component."
+          },
+          "grassgreen": {
+            "$type": "color",
+            "$value": "{kds.core.color.grassgreen.250}",
+            "$description": "Themed background color for the Avatar component."
+          },
+          "brown": {
+            "$type": "color",
+            "$value": "{kds.core.color.brown.250}",
+            "$description": "Themed background color for the Avatar component."
+          }
+        },
+        "text-and-icon": {
+          "red": {
+            "$type": "color",
+            "$value": "{kds.core.color.red.800}",
+            "$description": "Themed text and icon color for the Avatar component."
+          },
+          "orange": {
+            "$type": "color",
+            "$value": "{kds.core.color.orange.800}",
+            "$description": "Themed text and icon color for the Avatar component."
+          },
+          "yellow": {
+            "$type": "color",
+            "$value": "{kds.core.color.yellow.800}",
+            "$description": "Themed text and icon color for the Avatar component."
+          },
+          "green": {
+            "$type": "color",
+            "$value": "{kds.core.color.green.800}",
+            "$description": "Themed text and icon color for the Avatar component."
+          },
+          "teal": {
+            "$type": "color",
+            "$value": "{kds.core.color.teal.800}",
+            "$description": "Themed text and icon color for the Avatar component."
+          },
+          "blue": {
+            "$type": "color",
+            "$value": "{kds.core.color.blue.800}",
+            "$description": "Themed text and icon color for the Avatar component."
+          },
+          "purple": {
+            "$type": "color",
+            "$value": "{kds.core.color.purple.800}",
+            "$description": "Themed text and icon color for the Avatar component."
+          },
+          "aquamarine": {
+            "$type": "color",
+            "$value": "{kds.core.color.aquamarine.800}",
+            "$description": "Themed text and icon color for the Avatar component."
+          },
+          "grassgreen": {
+            "$type": "color",
+            "$value": "{kds.core.color.grassgreen.875}",
+            "$description": "Themed text and icon color for the Avatar component."
+          },
+          "brown": {
+            "$type": "color",
+            "$value": "{kds.core.color.brown.800}",
+            "$description": "Themed text and icon color for the Avatar component."
+          }
+        }
       }
     },
     "spacing": {
