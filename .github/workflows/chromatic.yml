@@ -18,7 +18,7 @@ jobs:
     steps:
       - name: Security check
         id: security
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             // Get PR details
@@ -59,7 +59,7 @@ jobs:
 
       - name: React to comment
         if: steps.security.outputs.allowed == 'true'
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             await github.rest.reactions.createForIssueComment({
@@ -108,7 +108,7 @@ jobs:
 
       - name: Comment result
         if: steps.security.outputs.allowed == 'true' && always()
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const status = '${{ job.status }}';
