@@ -23,7 +23,7 @@ catalog:
   vite-plugin-dts: ^4.5.4
   vite-plugin-lib-inject-css: ^2.2.2
   vite-svg-loader: ^5.1.1
-  vue: 3.5.30
+  vue: 3.5.32
   vue-tsc: ^3.2.6
 
 catalogs:
